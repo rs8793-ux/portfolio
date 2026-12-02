@@ -1,7 +1,9 @@
-# Jessi Sun — UX/UI Design Portfolio 2026
+# portfolio
 
-Interactive portfolio site: Sootheo, Tmall Campus, ROAM and Echo Heart, presented as live app demos.
+Portfolio templates by Jessi Sun. Each template lives in its own folder and is self-contained (open its `index.html`, no build step).
 
-Open `index.html` in Chrome or Edge (the glass lens refraction is Chromium-only). No build step.
+| Folder | Template |
+|---|---|
+| [`emoji/`](emoji/) | UX/UI portfolio 2026 — letters turn into emoji on hover, liquid-glass buttons, a glass lens rail and live app demos for Sootheo, Tmall Campus, ROAM and Echo Heart. Best in Chrome/Edge (lens refraction is Chromium-only). |
 
-Project content lives in the data arrays at the top of the `<script>` block (`STORIES`, `PERSONAS`, `SWOT`, `SKILLS`, …).
+Live site: GitHub Pages serves each folder at `/<folder>/`.
