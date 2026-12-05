@@ -21,7 +21,7 @@ let lastInput = 0, inputKind = 'drag', settled = true, shown = -1, landedAt = 0,
 let pointer = { x: -1, y: -1 };
 
 /* ---------- build ---------- */
-export async function build() {
+export async function build(onProgress) {
   await Promise.all(["900 100px Fraunces", "italic 400 40px Fraunces", "600 40px Fraunces", "700 20px 'Courier Prime'", "400 20px 'Courier Prime'"].map(f => document.fonts.load(f)));
   const [mats, labels] = await Promise.all([
     Promise.all(ITEMS.map(it => loadImg(matSrc(it)))),
@@ -34,6 +34,7 @@ export async function build() {
     small.getContext('2d').drawImage(flat, 0, 0, 800, 450);
     c.append(small); c.dataset.i = it.i; wL.append(c); cards.push(c);
     const p = document.createElement('div'); p.className = 'plate'; p.append(plateArt(it, 360, mats[it.i])); p.dataset.i = it.i; wR.append(p); plates.push(p);
+    onProgress?.((it.i + 1) / N);
     await new Promise(requestAnimationFrame);
   }
   resize(); addEventListener('resize', resize);
