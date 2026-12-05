@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>abdl-mami.ch – Adult Baby Betreuung & Kuschelzeit</title>
+<meta name="description" content="Mama Linda: Adult-Baby-Betreuung, Geborgenheit und Kuschelzeit in der Schweiz. Nur für Erwachsene, ganz ohne Sexualität.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5a1f33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+/* Redesign draft for abdl-mami.ch, built on the Leftover Lab design + motion system */
+:root{
+  --paper:#fcefef; --ink:#5a1f33; --ink-2:#3a1221; --tomato:#c94f72; --pink:#f4a7bd; --butter:#f6d9a0; --cream:#fffaf6; --sky:#c9dcef; --rose-ink:#a3325a; --sage:#b7cfa0;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --serif:'Fraunces',Georgia,serif;
+  --spring-mini:linear(0,.033 1.5%,.142 3.3%,.726 9.6%,.946 12.5%,1.087 15.4%,1.13 16.9%,1.155 18.5%,1.163 20.3%,1.152 22.3%,1.015 32.1%,.988 35.2%,.975 38.4%,.975 42.4%,1.004 58.1%,1);
+  --spring-hard:linear(0,.046 1.5%,.192 3.2%,.391 4.8%,.954 8.8%,1.201 11%,1.347 13%,1.41 15.1%,1.4 16.8%,1.256 20.3%,1.013 24.5%,.857 28.6%,.833 32.1%,.851 33.7%,1.024 41.6%,1.069 46%,.991 57.1%,.972 61.4%,1.011 76.7%,1);
+  --bounce:linear(0,1.422 3.8%,1.661 5.2%,.717 9%,.564 10.4%,1.287 15.4%,.81 20.6%,1.126 25.8%,.917 31%,1.055 36.2%,.964 41.4%,1.024 46.6%,.984 51.8%,1.01 57%,1);
+  --out-sine:cubic-bezier(.39,.575,.565,1);
+  --btn-ease:cubic-bezier(.31,.88,.52,1);
+  --txt-ease:cubic-bezier(.17,1,.32,1);
+  --m:clamp(12px,1.4vw,24px);
+  --fs:clamp(14px,1.08vw,18px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--fs)/1.4 var(--serif);-webkit-font-smoothing:antialiased}
+body.is-loading{overflow:hidden}
+main,footer{overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+::selection{background:var(--butter)}
+.display{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:-.035em;line-height:.88}
+.caps{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1.2;font-size:.8em}
+:focus-visible{outline:2px solid var(--tomato);outline-offset:3px;border-radius:6px}
+.measuring .pin{position:relative!important;top:auto!important}
+.measuring [data-fx]{transform:none!important}
+
+/* line reveal */
+.rv-line{display:block;transform-origin:0 0;transform:translate3d(0,1.5em,0) scale3d(.8,1.9,1);opacity:0;
+  transition:transform 2s var(--spring-mini),opacity .4s ease-in-out;transition-delay:calc(var(--d,0s) + var(--i,0) * .1s)}
+.in .rv-line,.rv-line.in,.is-ready .hero .rv-line{transform:none;opacity:1}
+
+/* loader + 18+ gate */
+.loader{position:fixed;inset:0;z-index:100;pointer-events:none}
+.loader.cover{pointer-events:all}
+.lyr{position:absolute;inset:0;will-change:transform}
+.lyr::before,.lyr::after{content:"";position:absolute;top:-25%;height:150%;width:70vh;border-radius:50%;background:inherit}
+.lyr::before{left:-35vh}.lyr::after{right:-35vh}
+.lyr-3{background:var(--pink)}.lyr-2{background:var(--tomato)}.lyr-1{background:var(--ink-2)}
+.ld-count{position:absolute;right:var(--m);bottom:calc(var(--m) * .6);z-index:2;color:var(--butter);font:800 clamp(64px,13vw,220px)/.8 var(--display);letter-spacing:-.05em;transition:opacity .4s}
+.ld-word{position:absolute;left:var(--m);bottom:calc(var(--m) * 1.2);z-index:2;color:var(--paper);font-size:1.05em;transition:opacity .4s}
+.ld-word i{display:inline-block;font-style:normal;animation:ldbob 1s var(--out-sine) infinite alternate;animation-delay:calc(var(--i) * .08s)}
+@keyframes ldbob{to{transform:translateY(-.35em)}}
+.gated .ld-count,.gated .ld-word{opacity:0}
+.gate{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:var(--m);color:var(--paper);text-align:center;visibility:hidden}
+.gated .gate{visibility:visible}
+.gate-in{max-width:34rem}
+.gate .rv-line{--d:.05s}
+.gated .gate .rv-line{transform:none;opacity:1}
+.gate h2{font-size:clamp(44px,7vw,110px);color:var(--butter)}
+.gate p{margin:1.2em auto 2em;font-size:clamp(17px,1.4vw,22px);max-width:26em}
+.gate-btns{display:flex;gap:1.2em;justify-content:center;align-items:center;flex-wrap:wrap}
+.gate .exit{font:800 .82em/1 var(--display);text-transform:uppercase;text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:.2em;opacity:.8}
+@media (pointer:fine){.gate .exit:hover{opacity:1;color:var(--butter)}}
+
+/* cursor */
+.cur{position:fixed;left:0;top:0;z-index:120;pointer-events:none;display:none}
+@media (pointer:fine){.cur{display:block}body.has-cursor,body.has-cursor a,body.has-cursor button{cursor:none}}
+.cur-dot,.cur-blob{position:absolute;left:0;top:0;border-radius:50%}
+.cur-dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--tomato)}
+.cur-blob{width:84px;height:84px;margin:-42px 0 0 -42px;background:var(--tomato);transform:scale(.16);opacity:.35;transition:transform .45s var(--spring-mini),opacity .3s}
+.cur.accent .cur-blob{transform:scale(.55);opacity:.18}
+
+/* pill */
+.pill{position:relative;display:inline-flex;align-items:center;border-radius:100px;padding:1em 1.5em;background:var(--ink);color:var(--cream);text-decoration:none;
+  font:800 .82em/1 var(--display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;border:0;--fill:var(--butter);--txt-hover:var(--ink);--edge:var(--ink)}
+.pill-edge{position:absolute;inset:0;border:1.5px solid var(--edge);border-radius:inherit;z-index:3;pointer-events:none}
+.pill-bg{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:1;pointer-events:none}
+.pill-bg>span{display:block;width:100%;height:100%;background:var(--fill);transform:translateY(105%);border-radius:50% 50% 0 0;transition:transform .7s var(--btn-ease),border-radius .7s var(--btn-ease)}
+.pill-txt{position:relative;z-index:2;display:block;overflow:hidden;pointer-events:none}
+.pill-txt>span{display:block;transition:transform .8s var(--txt-ease)}
+.pill-txt>span::after{content:attr(data-t);position:absolute;left:0;top:220%;color:var(--txt-hover)}
+.burst{position:absolute;right:-16px;top:-16px;width:26px;height:26px;overflow:visible;pointer-events:none;z-index:4}
+.burst path{fill:none;stroke:var(--tomato);stroke-width:2;stroke-linecap:round;opacity:0}
+@media (pointer:fine){
+  .pill:hover{animation:squash .9s var(--spring-mini) both}
+  .pill:hover .pill-bg>span{transform:translateY(0);border-radius:0;transition-duration:.7s,.9s}
+  .pill:hover .pill-txt>span{transform:translateY(-220%)}
+  .pill:hover .burst path{animation:snake .28s cubic-bezier(.52,.28,.94,.53) .22s forwards}
+}
+@keyframes squash{0%{transform:scale3d(1,1,1);animation-timing-function:ease-in}18%{transform:scale3d(1.14,.85,1);animation-timing-function:var(--spring-mini)}100%{transform:scale3d(1,1,1)}}
+@keyframes snake{0%{opacity:1;stroke-dasharray:0 18;stroke-dashoffset:0}25%{opacity:1;stroke-dasharray:7 18;stroke-dashoffset:0}100%{opacity:0;stroke-dasharray:0 18;stroke-dashoffset:-11}}
+.pill.ghost{background:transparent;color:var(--ink);--fill:var(--ink);--txt-hover:var(--cream)}
+.pill.light{background:var(--butter);color:var(--ink);--fill:var(--cream);--edge:var(--butter)}
+
+/* nav */
+.nav{position:fixed;left:50%;top:calc(var(--m) * .6);z-index:50;width:min(640px,calc(100% - var(--m) * 2));transform:translate(-50%,-140%);transition:transform 1.1s var(--spring-mini)}
+.is-ready .nav{transform:translate(-50%,0)}
+.nav-box{background:var(--cream);border-radius:22px;padding:5px;box-shadow:0 1px 0 rgba(46,28,33,.08)}
+.nav-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.nav .pill{padding:.75em 1.1em;font-size:.7em}
+.nav-left{display:flex;align-items:center;gap:6px;justify-self:start}
+.lang{display:flex;gap:4px}
+.lang button{width:2.6em;height:2.6em;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;font:800 .66em/1 var(--display);cursor:pointer;transition:background .3s,color .3s,border-color .3s,transform .5s var(--spring-hard)}
+.nav .lang{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+@media (pointer:fine){.lang button:hover{transform:scale(1.1)}}
+.lang-gate{justify-content:center;gap:8px;margin:0 0 1.6em;color:var(--paper);font-size:1.35em}
+.lang-gate button[aria-pressed="true"]{background:var(--butter);border-color:var(--butter);color:var(--ink-2)}
+.lang-drop{display:none;padding:.3em .6em .8em;font-size:1.25em}
+@media (max-width:600px){.lang-bar{display:none}.lang-drop{display:flex}}
+.nav-menu{justify-self:start}.nav-cta{justify-self:end}
+.logo{display:flex;align-items:center;text-decoration:none;font:800 1.2em/1 var(--display);letter-spacing:-.04em;color:var(--ink)}
+.logo .dot{width:.42em;height:.42em;border-radius:50%;background:var(--tomato);margin-left:.08em;transition:transform .6s var(--spring-hard)}
+.logo span.ch{display:inline-block;transition:transform .5s var(--spring-mini);transition-delay:calc(var(--i) * 25ms)}
+@media (pointer:fine){.logo:hover span.ch{transform:translateY(-.18em) rotate(-4deg)}.logo:hover .dot{transform:scale(1.5)}}
+.nav-drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .65s var(--btn-ease)}
+.nav-drop>div{overflow:hidden;visibility:hidden;transition:visibility 0s .65s}
+.nav.open .nav-drop{grid-template-rows:1fr}
+.nav.open .nav-drop>div{visibility:visible;transition-delay:0s}
+.nav-list{padding:.6em .6em .3em}
+.nav-list li{opacity:0;transform:translateY(.8em);transition:opacity .3s,transform .6s var(--spring-mini);transition-delay:calc(var(--i) * 45ms)}
+.nav.open .nav-list li{opacity:1;transform:none}
+.nav-list a{display:flex;justify-content:space-between;align-items:center;padding:.6em .4em;border-top:1.5px solid rgba(90,31,51,.12);text-decoration:none;font:800 1.05em/1 var(--display);text-transform:uppercase}
+.nav-list a svg{width:1em;height:1em;transition:transform .5s var(--spring-mini)}
+@media (pointer:fine){.nav-list a:hover svg{transform:translateX(.3em) rotate(-45deg)}.nav-list a:hover{color:var(--rose-ink)}}
+.pill-txt>.lbl-close{display:none}.nav.open .pill-txt>.lbl-open{display:none}.nav.open .pill-txt>.lbl-close{display:block}
+
+/* painter */
+.paint{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.paint path{fill:none;stroke-linejoin:round}
+
+/* HERO */
+.hero{position:relative;height:210vh}
+.hero-pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.hero-inner{position:absolute;inset:0;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:0 var(--m);transform-origin:50% 40%}
+.hero-h1{font-size:clamp(40px,min(5.45vw,10vh),108px)}
+.hero-h1 .rv-line{--d:.15s}
+.squeeze{display:inline-block;letter-spacing:.06em;transition:letter-spacing .9s cubic-bezier(.51,.36,.7,1) 1.1s;color:var(--tomato)}
+.is-ready .squeeze,.in .squeeze{letter-spacing:-.05em}
+.hero-foot{margin-top:1.1em}
+.hero-sub{font-size:clamp(19px,1.8vw,30px);line-height:1.08;max-width:22em}
+.hero-sub .rv-line{--d:.55s}
+.hero-cta{margin-top:1.6em;--d:.95s;display:flex;gap:.7em;flex-wrap:wrap}
+.hero-cta .pill{font-size:clamp(12px,.95vw,15px)}
+.hero-art{position:relative;justify-self:center;width:min(46vw,860px,84vh);aspect-ratio:1;opacity:0;transform:scale(.7) rotate(-14deg);transition:transform 1.6s var(--spring-mini) .5s,opacity .5s .5s}
+.is-ready .hero-art{opacity:1;transform:none}
+.hero-art .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hero-art img{position:relative;display:block;width:112%;height:112%;margin:-6%;object-fit:contain}
+.bob{animation:bob 3.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.bob.b2{animation-duration:2.6s;animation-delay:-.8s}.bob.b3{animation-duration:3.8s;animation-delay:-1.6s}
+@keyframes bob{to{transform:translateY(-6%) rotate(4deg)}}
+.sway{animation:sway 3.4s ease-in-out infinite alternate;transform-box:view-box}
+.sway{transform-origin:112px 98px}.sway.s2{transform-origin:200px 74px;animation-duration:4.1s;animation-delay:-1s}.sway.s3{transform-origin:288px 98px;animation-duration:3s;animation-delay:-2s}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.twinkle{animation:tw 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.twinkle:nth-of-type(2n){animation-delay:-1.2s}
+@keyframes tw{to{transform:scale(.55);opacity:.5}}
+.spin{animation:spin 40s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes tick{from{transform:translateY(-33.333%)}to{transform:translateY(0)}}
+.hero .paint path{stroke:var(--ink)}
+
+/* ANGEBOTE: stacked sticky cards */
+.offers{position:relative;background:var(--ink);color:var(--cream);padding:0 var(--m);margin-top:-1px}
+.offers-head{position:sticky;top:0;z-index:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:4vh;margin-bottom:-46vh}
+.sec-head{max-width:62rem;margin:0 auto;text-align:center}
+.sec-head .kicker{display:block;font:800 .8em/1 var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--butter);margin-bottom:1.6em}
+.sec-head h2{font-size:clamp(40px,6.4vw,118px)}
+.sec-head .small{display:block;margin-top:.6em;font:400 clamp(19px,2vw,34px)/1.08 var(--serif);text-transform:none;letter-spacing:0;color:var(--butter)}
+.sec-head .small .rv-line{--d:.25s}
+.area-tag{display:flex;justify-content:center;margin-top:6vh}
+.area-tag span{border:1.5px solid var(--butter);color:var(--butter);border-radius:100px;padding:.7em 1.2em;font:800 .78em/1 var(--display);text-transform:uppercase}
+.stack{--ch:min(64vh,44vw);--cw:calc(var(--ch) / 1.27);position:relative;z-index:1;padding-bottom:18vh}
+.scard{position:sticky;top:calc(50vh - var(--ch) / 2 + 1.5rem);width:var(--cw);height:var(--ch);margin:34vh auto 0}
+.scard:first-child{margin-top:14vh}
+.scard.in{animation:land .9s var(--spring-hard) both}
+@keyframes land{0%{transform:scale3d(1,1,1);animation-timing-function:ease-in}18%{transform:scale3d(.95,1.08,1) translate3d(0,-1.5em,0);animation-timing-function:var(--spring-hard)}100%{transform:scale3d(1,1,1) translate3d(0,-1.5em,0)}}
+.scard-in{position:relative;width:100%;height:100%;background:var(--cream);color:var(--ink);border-radius:1.4em;overflow:hidden;display:flex;flex-direction:column;padding:1.3em;will-change:transform}
+.scard-art{flex:1;display:grid;place-items:center;min-height:0}
+.scard-art svg{width:70%;height:100%;max-height:100%}
+.scard-art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.scard h3{font:400 clamp(26px,2.6vw,46px)/.95 var(--serif);margin:.2em 0 .4em}
+.scard .no{position:absolute;top:1.1em;right:1.2em;font:800 .8em/1 var(--display)}
+.scard .paint{clip-path:inset(0 round 1.4em)}
+.scard .paint path{stroke:var(--tomato)}
+.summary{position:relative;height:150vh;margin-top:24vh;color:var(--butter);text-align:center}
+.summary-pin{position:sticky;top:34vh;padding:0 var(--m)}
+.summary p{font-size:clamp(34px,5.2vw,96px);max-width:14em;margin:0 auto}
+
+/* CHECK-UP: dropping letters + fan */
+.check{position:relative;background:var(--paper);--fw:min(19vw,280px)}
+.check-ic{display:block;width:clamp(240px,30vw,440px);mix-blend-mode:multiply;margin:0 auto;padding-top:12vh;box-sizing:content-box;opacity:0;transform:translateY(18%) rotate(-4deg) scale(.9);transition:transform 1.4s var(--spring-mini),opacity .5s}
+.check-ic.in{opacity:1;transform:none}
+.check-kicker{text-align:center;padding-top:3vh;font:800 .8em/1 var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--rose-ink)}
+.drop-h{--H:76vh;display:flex;justify-content:center;height:var(--H);font-size:clamp(54px,12vw,230px)}
+.lw{position:relative;top:var(--t);height:calc(var(--H) - var(--t))}
+.lt{position:sticky;top:15vh;display:block;transform-origin:50% 15%}
+.lt.in{animation:dropin .9s var(--spring-hard) both}
+@keyframes dropin{0%{transform:scale3d(1,1,1);animation-timing-function:ease-in}18%{transform:scale3d(1.28,.72,1) translate3d(0,-.3em,0);animation-timing-function:var(--bounce)}100%{transform:scale3d(1,1,1) translate3d(0,-.3em,0)}}
+.fan{position:relative;height:340vh;margin-top:calc(-44vh + 20px + var(--fw) * .65)}
+.fan-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;overflow:hidden}
+.fan-desc{max-width:32em;text-align:center;padding:0 var(--m);font-size:clamp(18px,1.6vw,26px);line-height:1.1}
+.fan-stage{position:relative;width:var(--fw);height:calc(var(--fw) * 1.3)}
+.fcard{position:absolute;inset:0;border-radius:1.2em;padding:1.1em;display:flex;flex-direction:column;justify-content:space-between;opacity:0;
+  transform:translate(0,70vh) rotate(18deg);transition:transform .95s var(--spring-hard),opacity .35s}
+.fcard.shown{opacity:1}
+.fcard:nth-child(1){background:var(--butter)}.fcard:nth-child(2){background:var(--ink);color:var(--cream)}.fcard:nth-child(3){background:var(--tomato);color:var(--ink-2)}
+.fcard:nth-child(4){background:var(--cream);box-shadow:inset 0 0 0 2px var(--ink)}.fcard:nth-child(5){background:var(--pink)}.fcard:nth-child(6){background:var(--sky)}
+.fcard .ic{width:42%;aspect-ratio:1}
+.fcard .ic svg{width:100%;height:100%}
+.fcard h3{font:400 clamp(20px,1.75vw,30px)/.98 var(--serif)}
+.fcard .full{display:none;font-size:.78em;margin-top:.5em}
+@media (pointer:coarse){.fcard .full{display:block}.fcard .ic{width:30%}}
+.fcard .rv{position:absolute;inset:0;pointer-events:none}
+.fcard .rv svg{width:100%;height:100%;display:block}
+.rv-face{width:100%;height:100%;background:var(--ink-2);color:var(--butter);padding:1.1em;display:flex;flex-direction:column;justify-content:flex-end;border-radius:1.2em;font-size:var(--fs)}
+.rv-face b{font:800 .7em/1 var(--display);text-transform:uppercase;margin-bottom:.6em;color:var(--paper)}
+.rv-face span{font:400 clamp(16px,1.3vw,22px)/1.05 var(--serif)}
+.more-wish{text-align:center;padding:0 var(--m) 18vh;font-size:clamp(20px,1.9vw,32px)}
+.more-wish a{color:var(--rose-ink)}
+
+/* ÜBER MICH: rounded panel */
+.panel-wrap{background:var(--ink)}
+.panel-out{--s2:1;--r2:0em}
+.panel{--s1:1;--r1:0em;position:relative;background:var(--paper);transform:scale(calc(var(--s1) * var(--s2)));border-radius:max(var(--r1),var(--r2));padding:18vh var(--m) 20vh;transform-origin:50% 0;will-change:transform}
+.panel .kicker{display:block;font:800 .8em/1 var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--rose-ink);margin-bottom:1.6em}
+.panel h2{font-size:clamp(42px,7.4vw,146px);max-width:11em;position:relative}
+.panel h2 .hand{color:var(--tomato)}
+.panel .heart{position:absolute;right:-2%;top:-18%;width:min(22vw,280px);height:min(22vw,280px);left:auto;bottom:auto;overflow:visible}
+.panel .heart path{stroke:var(--tomato)}
+.about-cols{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--m) * 2);margin-top:12vh;max-width:74rem;margin-left:auto}
+.about-cols p{font-size:clamp(17px,1.35vw,22px);line-height:1.35;margin-bottom:1.1em}
+.about-cols p.lead{font-size:clamp(22px,2vw,34px);line-height:1.12}
+.about-cols .rv-line{transform:translate3d(0,1.2em,0) scale3d(.94,1.3,1)}
+.about-cols .in .rv-line,.about-cols .rv-line.in{transform:none}
+.consent{margin-top:1.6em;padding:1.2em 1.3em;border-radius:1.2em;background:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(90,31,51,.15)}
+.consent b{display:block;font:800 .78em/1 var(--display);text-transform:uppercase;color:var(--rose-ink);margin-bottom:.6em}
+
+/* FÜR DICH: drawn underlines */
+.why{background:var(--ink);color:var(--cream);padding:20vh var(--m) 22vh}
+.why h2{font:400 clamp(34px,4.2vw,76px)/1 var(--serif);text-align:center;color:var(--butter);margin-bottom:8vh}
+.why-list{max-width:66rem;margin:0 auto}
+.why-item{position:relative;text-align:center;font-size:clamp(26px,3.7vw,68px);padding:.2em 0 .35em}
+.why-item .t{display:inline-block;max-width:17em}
+.why-item .paint{top:auto;bottom:.08em;height:.24em;left:20%;width:60%}
+.why-item .paint path{stroke:var(--tomato)}
+.why-item.key .t{color:var(--butter)}
+
+/* PREISE: table with drawn rules */
+.prices{background:var(--paper);padding:20vh var(--m) 16vh}
+.prices-head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--m);max-width:74rem;margin:0 auto 8vh;flex-wrap:wrap}
+.prices-head h2{font-size:clamp(44px,7vw,130px)}
+.prices-head p{max-width:22em;font-size:clamp(17px,1.4vw,22px)}
+.pgroup{max-width:74rem;margin:0 auto 9vh}
+.pgroup h3{font:400 clamp(24px,2.4vw,40px)/1.05 var(--serif);margin-bottom:.8em}
+.g-ic{float:left;width:2.4em;height:2.4em;margin:-.35em .45em 0 0;transform:rotate(-6deg) scale(.6);opacity:0;transition:transform 1.2s var(--spring-mini),opacity .4s}
+.in .g-ic{transform:rotate(-6deg);opacity:1}
+.g-scene{display:block;width:clamp(200px,24vw,340px);margin:0 0 1em -1%;mix-blend-mode:multiply;opacity:0;transform:translateY(20%) rotate(-3deg);transition:transform 1.3s var(--spring-mini),opacity .5s}
+.in>.g-scene{opacity:1;transform:none}
+.pgroup h3::after{content:"";display:block;clear:both}
+.pgroup h3 small{display:block;font:700 .42em/1.3 var(--display);text-transform:uppercase;opacity:.65;margin-top:.5em}
+.rule{height:1.5px;background:currentColor;opacity:.35;transform:scaleX(0);transform-origin:0 50%;transition:transform 1.5s cubic-bezier(.165,.84,.44,1);transition-delay:calc(var(--i) * .12s)}
+.in .rule{transform:scaleX(1)}
+.prow{display:grid;grid-template-columns:auto 1fr auto;gap:.4em 2em;align-items:baseline;padding:1.1em 0;transition:padding .5s var(--spring-mini),color .3s}
+.pi{grid-row:1 / span 2;grid-column:1;width:clamp(46px,4.6vw,76px);height:auto;align-self:center;transition:transform .6s var(--spring-hard)}
+@media (pointer:fine){.prow:hover .pi{transform:rotate(-8deg) scale(1.1)}}
+.prow .pl{grid-column:2;font:800 clamp(15px,1.25vw,20px)/1.2 var(--display);text-transform:uppercase}
+.prow .pn{grid-column:2;font-size:.95em;opacity:.75}
+.prow .pp{grid-row:1 / span 2;grid-column:3;font:800 clamp(28px,3.2vw,56px)/1 var(--display);letter-spacing:-.04em;white-space:nowrap}
+.prow .pp small{font-size:.42em;letter-spacing:0;margin-right:.3em;vertical-align:.6em}
+@media (pointer:fine){.prow:hover{padding-left:.8em;color:var(--rose-ink)}}
+.pnote{max-width:74rem;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:1em;align-items:start;font-size:clamp(17px,1.4vw,22px);background:var(--cream);border-radius:1.2em;padding:1.3em;box-shadow:inset 0 0 0 1.5px rgba(90,31,51,.12)}
+.pnote svg{width:2.2em;height:2.2em}
+
+/* KONTAKT + FOOTER */
+.contact{background:var(--paper);padding:8vh var(--m) 18vh;text-align:center}
+.contact h2{font-size:clamp(50px,9.5vw,190px)}
+.contact p{margin:3vh auto 5vh;max-width:28em;font-size:clamp(18px,1.5vw,26px)}
+.contact .pill{font-size:clamp(13px,1.15vw,18px)}
+.foot{background:var(--ink-2);color:var(--paper);padding:12vh var(--m) var(--m)}
+.foot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--m)}
+.foot h4{margin:0 0 1.2em;font:400 1.6em/1 var(--serif);color:var(--butter)}
+.foot.in .fl{transform:scaleX(1)}
+.fl{height:1.5px;background:currentColor;opacity:.4;transform:scaleX(0);transform-origin:0 50%;transition:transform 1.5s cubic-bezier(.165,.84,.44,1);transition-delay:calc(var(--i) * .15s)}
+.foot-col p{padding:.7em 0;font:700 .8em/1.3 var(--display);text-transform:uppercase}
+.foot-col a{text-decoration:none}
+@media (pointer:fine){.foot-col a:hover{color:var(--butter)}}
+.foot-big{margin-top:14vh;font-size:clamp(60px,17vw,320px);line-height:.78;white-space:nowrap}
+.foot-big .dot{display:inline-block;width:.32em;height:.32em;border-radius:50%;background:var(--tomato);margin-left:.04em}
+.foot-small{display:flex;justify-content:space-between;gap:1em;margin-top:4vh;font:700 .72em/1.3 var(--display);text-transform:uppercase;opacity:.75;flex-wrap:wrap}
+
+@media (max-width:480px){
+  .nav-bar{grid-template-columns:auto 1fr auto}
+  .logo{justify-self:center;font-size:1em}
+  .nav .pill{padding:.75em .9em}
+}
+@media (orientation:portrait),(max-width:760px){
+  .hero-inner{grid-template-columns:1fr;align-content:center;gap:3vh;padding-top:9vh}
+  .hero-art{width:min(70vw,340px,34vh);order:-1;justify-self:end}
+  .hero-h1{font-size:clamp(30px,min(10.4vw,7.2vh),100px)}
+  .hero-sub{font-size:clamp(17px,min(4.6vw,3vh),26px)}
+  .stack{--ch:min(62vh,112vw)}
+  .about-cols{grid-template-columns:1fr;margin-top:8vh;gap:0}
+  .panel .heart{top:-30%;width:34vw;height:34vw}
+  .check{--fw:min(38vw,210px)}
+  .foot-grid{grid-template-columns:1fr;row-gap:5vh}
+  .why-item .paint{left:10%;width:80%}
+}
+@media (prefers-reduced-motion:reduce){
+  .rv-line,.hero-art,.squeeze,.nav,.fcard,.fl,.rule,.check-ic,.g-ic,.g-scene{transition:none!important}
+  .bob,.spin,.twinkle,.sway,.ld-word i{animation:none!important}
+  .scard.in,.lt.in,.pill:hover{animation:none!important}
+}
+</style>
+</head>
+<body class="is-loading">
+
+<!-- loader, doubles as the 18+ gate and as the page-transition wipe -->
+<div class="loader cover" id="loader">
+  <div class="lyr lyr-3"></div>
+  <div class="lyr lyr-2"></div>
+  <div class="lyr lyr-1">
+    <div class="ld-word caps" id="ldWord" aria-hidden="true"></div>
+    <div class="ld-count" id="ldCount" aria-hidden="true">0%</div>
+    <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+      <div class="gate-in">
+        <h2 class="display rv-line" id="gateTitle" style="--i:0" data-i18n="gate.t">Nur für Erwachsene</h2>
+        <p class="rv-line" style="--i:1" data-i18n="gate.p">Diese Seite richtet sich an Erwachsene ab 18 Jahren. Alles geschieht im gegenseitigen Einvernehmen und ganz ohne Sexualität.</p>
+        <div class="lang lang-gate rv-line" style="--i:2" role="group" data-i18n-label="lang.group" aria-label="Sprache"></div>
+        <div class="gate-btns rv-line" style="--i:3">
+          <button class="pill light" id="enterBtn" type="button">
+            <span class="pill-edge"></span><span class="pill-bg"><span></span></span>
+            <span class="pill-txt"><span data-t="Tritt ein" data-i18n="gate.btn">Tritt ein</span></span>
+          </button>
+          <a class="exit" href="https://www.google.com">Exit</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cur" id="cur" aria-hidden="true"><div class="cur-blob"></div><div class="cur-dot"></div></div>
+
+<nav class="nav" id="nav" aria-label="Hauptnavigation" data-i18n-label="nav.label" inert>
+  <div class="nav-box">
+    <div class="nav-bar">
+      <div class="nav-left">
+      <button class="pill ghost nav-menu" id="menuBtn" aria-expanded="false" aria-controls="navDrop">
+        <span class="pill-edge"></span><span class="pill-bg"><span></span></span>
+        <span class="pill-txt"><span data-t="Menü" class="lbl-open" data-i18n="nav.menu">Menü</span><span data-t="Schliessen" class="lbl-close" data-i18n="nav.close">Schliessen</span></span>
+      </button>
+      <div class="lang lang-bar" role="group" data-i18n-label="lang.group" aria-label="Sprache"></div>
+      </div>
+      <a href="#start" class="logo" data-wipe aria-label="abdl-mami.ch, zum Anfang" data-i18n-label="nav.home"></a>
+      <a href="mailto:info@abdl-mami.ch" class="pill nav-cta">
+        <span class="pill-edge"></span><span class="pill-bg"><span></span></span>
+        <span class="pill-txt"><span data-t="Anfragen" data-i18n="nav.cta">Anfragen</span></span>
+      </a>
+    </div>
+    <div class="nav-drop" id="navDrop"><div>
+      <ul class="nav-list">
+        <li style="--i:0"><a href="#angebote" data-wipe><span data-i18n="link.angebote">Angebote</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+        <li style="--i:1"><a href="#ueber-mich" data-wipe><span data-i18n="link.ueber-mich">Über mich</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+        <li style="--i:2"><a href="#infos" data-wipe><span data-i18n="link.infos">Preise und Infos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+        <li style="--i:3"><a href="#kontakt" data-wipe><span data-i18n="link.kontakt">Kontakt</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+      </ul>
+      <div class="lang lang-drop" role="group" data-i18n-label="lang.group" aria-label="Sprache"></div>
+    </div></div>
+  </div>
+</nav>
+
+<main id="main" inert>
+<!-- HERO -->
+<section class="hero" id="start">
+  <div class="hero-pin pin">
+    <div class="hero-inner" data-fx="scale:1>.92; y:0vh>-6vh" data-ref=".hero" data-range="top@-10 bottom@100">
+      <div>
+        <h1 class="hero-h1 display" data-i18n="hero.h">
+          <span class="rv-line" style="--i:0">Tritt ein und</span>
+          <span class="rv-line" style="--i:1">spüre die</span>
+          <span class="rv-line" style="--i:2"><span class="squeeze">Nestwärme</span></span>
+          <span class="rv-line" style="--i:3">deiner Mama Linda</span>
+        </h1>
+        <div class="hero-foot">
+        <p class="hero-sub" data-i18n="hero.sub"><span class="rv-line" style="--i:0">Ein Ort in der Schweiz, an dem du Geborgenheit findest</span><span class="rv-line" style="--i:1">und dich vollkommen fallen lassen darfst.</span></p>
+        <div class="hero-cta rv-line">
+          <a class="pill" href="#angebote" data-wipe>
+            <span class="pill-edge"></span><span class="pill-bg"><span></span></span>
+            <span class="pill-txt"><span data-t="Angebote ansehen" data-i18n="hero.cta1">Angebote ansehen</span></span>
+            <svg class="burst" viewBox="0 0 26 26"><path d="M4 22 L13 13"/><path d="M13 24 L16 14"/><path d="M2 12 L12 10"/></svg>
+          </a>
+          <a class="pill ghost" href="mailto:info@abdl-mami.ch">
+            <span class="pill-edge"></span><span class="pill-bg"><span></span></span>
+            <span class="pill-txt"><span data-t="Unverbindlich fragen" data-i18n="hero.cta2">Unverbindlich fragen</span></span>
+          </a>
+        </div>
+        </div>
+      </div>
+      <div class="hero-art">
+        <svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><g class="spin"><circle cx="200" cy="200" r="190" fill="none" stroke="#5a1f33" stroke-width="2" stroke-dasharray="3 11"/></g><circle cx="200" cy="206" r="160" fill="#fffaf6"/></svg>
+        <img src="img/mama.webp" width="1254" height="1254" data-i18n-alt="hero.alt" alt="Mama Linda deckt einen Sessel mit Teddy und Bilderbuch liebevoll mit einer Sternendecke zu">
+      </div>
+    </div>
+    <svg class="paint" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true" data-paint="10>230" data-scribble="7" data-ref=".hero" data-range="top@-25 bottom@100"><path/></svg>
+  </div>
+</section>
+
+<!-- ANGEBOTE -->
+<section class="offers" id="angebote">
+  <div class="offers-track">
+  <div class="offers-head">
+  <header class="sec-head" data-in data-range="top@85 top@40">
+    <span class="kicker" data-i18n="off.k">Die Angebote</span>
+    <h2 class="display" data-i18n="off.h"><span class="rv-line" style="--i:0">Zwei Bereiche,</span><span class="rv-line" style="--i:1">frei kombinierbar</span>
+      <span class="small"><span class="rv-line" style="--i:0">nach Lust und Laune. Alles geschieht</span><span class="rv-line" style="--i:1">auf deine Wünsche abgestimmt.</span></span></h2>
+  </header>
+  <div class="area-tag"><span data-i18n="off.tag">Bereich 1 · Mamas Fürsorge &amp; Geborgenheit</span></div>
+  </div>
+  <div class="stack">
+    <article class="scard pin" id="c1" data-in="end" data-range="top@100 center@50">
+      <div class="scard-in" data-fx="rotate:14>0" data-ref="#c1" data-range="top@100 center@50">
+        <span class="no">01</span>
+        <div class="scard-art" aria-hidden="true"><img src="img/s-decke.jpg" alt="" loading="lazy"></div>
+        <h3 data-i18n="c1.t">Ankuscheln</h3>
+        <p class="caps" data-i18n="c1.p">Sanftes Ankuscheln, fest in Mamas Arm liegen und die Nestwärme spüren.</p>
+      </div>
+      <svg class="paint" viewBox="0 0 100 127" preserveAspectRatio="none" aria-hidden="true" data-paint="8>48" data-scribble="4" data-ref="#c2" data-range="top@100 center@50"><path/></svg>
+    </article>
+    <article class="scard pin" id="c2" data-in="end" data-range="top@100 center@50">
+      <div class="scard-in" data-fx="rotate:-10>0" data-ref="#c2" data-range="top@100 center@50">
+        <span class="no">02</span>
+        <div class="scard-art" aria-hidden="true"><img src="img/s-buch.jpg" alt="" loading="lazy"></div>
+        <h3 data-i18n="c2.t">Vorlesen</h3>
+        <p class="caps" data-i18n="c2.p">Sanftes Vorlesen, bis du friedlich in die Naptime gleitest.</p>
+      </div>
+      <svg class="paint" viewBox="0 0 100 127" preserveAspectRatio="none" aria-hidden="true" data-paint="8>48" data-scribble="4" data-ref="#c3" data-range="top@100 center@50"><path/></svg>
+    </article>
+    <article class="scard pin" id="c3" data-in="end" data-range="top@100 center@50">
+      <div class="scard-in" data-fx="rotate:15>0" data-ref="#c3" data-range="top@100 center@50">
+        <span class="no">03</span>
+        <div class="scard-art" aria-hidden="true"><img src="img/s-nacht.jpg" alt="" loading="lazy"></div>
+        <h3 data-i18n="c3.t">Tuck-in-Ritual</h3>
+        <p class="caps" data-i18n="c3.p">Behutsames, festes Einhüllen in die Decke für ein Gefühl absoluter Sicherheit.</p>
+      </div>
+      <svg class="paint" viewBox="0 0 100 127" preserveAspectRatio="none" aria-hidden="true" data-paint="8>48" data-scribble="4" data-ref="#c4" data-range="top@100 center@50"><path/></svg>
+    </article>
+    <article class="scard pin" id="c4" data-in="end" data-range="top@100 center@50">
+      <div class="scard-in" data-fx="rotate:-16>0" data-ref="#c4" data-range="top@100 center@50">
+        <span class="no">04</span>
+        <div class="scard-art" aria-hidden="true"><img src="img/s-wickeln.jpg" alt="" loading="lazy"></div>
+        <h3 data-i18n="c4.t">Wickeln</h3>
+        <p class="caps" data-i18n="c4.p">Liebevoller Windelwechsel mit sanfter Reinigung, Puder und/oder Eincremen. Auf Wunsch wechselt Mama deine Windel mit kleinem und/oder grossem Geschäft.</p>
+      </div>
+      <svg class="paint" viewBox="0 0 100 127" preserveAspectRatio="none" aria-hidden="true" data-paint="8>48" data-scribble="4" data-ref="#c5" data-range="top@100 center@50"><path/></svg>
+    </article>
+    <article class="scard pin" id="c5" data-in="end" data-range="top@100 center@50">
+      <div class="scard-in" data-fx="rotate:18>0" data-ref="#c5" data-range="top@100 center@50">
+        <span class="no">05</span>
+        <div class="scard-art" aria-hidden="true"><img src="img/s-bad.jpg" alt="" loading="lazy"></div>
+        <h3 data-i18n="c5.t">Baden</h3>
+        <p class="caps" data-i18n="c5.p">Liebevolles Gebadet- oder Gewaschenwerden von Mamas Händen. Sanftes Einseifen und Eincremen.</p>
+      </div>
+      <svg class="paint" viewBox="0 0 100 127" preserveAspectRatio="none" aria-hidden="true" data-paint="8>48" data-scribble="4" data-ref="#c6" data-range="top@100 center@50"><path/></svg>
+    </article>
+    <article class="scard pin" id="c6" data-in="end" data-range="top@100 center@50">
+      <div class="scard-in" data-fx="rotate:-14>0" data-ref="#c6" data-range="top@100 center@50">
+        <span class="no">06</span>
+        <div class="scard-art" aria-hidden="true"><img src="img/s-spielen.jpg" alt="" loading="lazy"></div>
+        <h3 data-i18n="c6.t">Spielen</h3>
+        <p class="caps" data-i18n="c6.p">Gerne spiele ich auch mit dir: zeichnen, Turm bauen usw.</p>
+      </div>
+    </article>
+  </div>
+  </div>
+  <div class="summary">
+    <div class="summary-pin pin" data-fx="opacity:0>1; scale:.86>1" data-ref=".summary" data-ease="out" data-range="top@95 top@35">
+      <p class="display" data-i18n="sum">Du musst nichts leisten. Du darfst einfach du selbst sein.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHECK-UP -->
+<section class="check" aria-labelledby="checkH">
+  <img class="check-ic" src="img/s-check.jpg" alt="" aria-hidden="true" loading="lazy" data-in data-range="top@95 top@70">
+  <p class="check-kicker" data-i18n="chk.k">Bereich 2 · Professioneller Krankenschwester-Check-up</p>
+  <h2 class="drop-h display" id="checkH" aria-label="Check-up"></h2>
+  <div class="fan" data-stage="fan" data-range="top@0 bottom@100">
+    <div class="fan-pin pin">
+      <p class="fan-desc" data-i18n="chk.d">Professioneller Krankenschwester-Check-up für dich, liebes Baby.</p>
+      <div class="fan-stage">
+        <article class="fcard"><div class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="17" y="4" width="6" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="31" r="5" fill="#c94f72"/></svg></div><div><h3 data-i18n="f1.t">Fieber messen</h3><p class="full caps" data-i18n="f1.p">Fieber messen.</p></div></article>
+        <article class="fcard"><div class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 4v10a8 8 0 0 0 16 0V4"/><path d="M18 22v6a6 6 0 0 0 12 0v-4"/><circle cx="30" cy="20" r="4" fill="#f4d58d"/></svg></div><div><h3 data-i18n="f2.t">Abhören</h3><p class="full caps" data-i18n="f2.p">Abhören mit dem Stethoskop – Herz, Lunge und Bauch.</p></div></article>
+        <article class="fcard"><div class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 32l18-18"/><path d="M22 8l10 10" stroke-width="6"/></svg></div><div><h3 data-i18n="f3.t">Reflexe</h3><p class="full caps" data-i18n="f3.p">Sanftes Testen deiner Reflexe.</p></div></article>
+        <article class="fcard"><div class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M10 8c4-3 8-1 10 0 2-1 6-3 10 0 3 3 2 9 0 14l-3 12-4-9h-6l-4 9-3-12c-2-5-3-11 0-14z"/></svg></div><div><h3 data-i18n="f4.t">Zähnchen</h3><p class="full caps" data-i18n="f4.p">Geduldiges Nachschauen, ob bei deinen Zähnchen und im Mund alles in Ordnung ist.</p></div></article>
+        <article class="fcard"><div class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 20c6-8 26-8 32 0-6 8-26 8-32 0z"/><circle cx="20" cy="20" r="5" fill="#c94f72" stroke="none"/></svg></div><div><h3 data-i18n="f5.t">Ohren, Hals, Augen</h3><p class="full caps" data-i18n="f5.p">Sanft in Ohren, Hals oder Augen schauen.</p></div></article>
+        <article class="fcard"><div class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="4" y="14" width="32" height="12" rx="6" fill="#f4d58d" transform="rotate(-30 20 20)"/><rect x="14" y="14" width="12" height="12" fill="#fffaf6" opacity=".6" transform="rotate(-30 20 20)"/></svg></div><div><h3 data-i18n="f6.t">Pflaster &amp; Verband</h3><p class="full caps" data-i18n="f6.p">Schmerzfreies Pflasterkleben auf kleine Stellen, sanftes Anlegen von Verbänden.</p></div></article>
+      </div>
+    </div>
+  </div>
+  <p class="more-wish" data-in data-range="top@95 top@70"><span class="rv-line" data-i18n="chk.more">Liebes Baby, hast du mehr Wünsche in diesem Bereich? <a href="mailto:info@abdl-mami.ch">Frag mich.</a></span></p>
+</section>
+
+<!-- ÜBER MICH -->
+<section class="panel-wrap" id="ueber-mich">
+  <div class="panel-out" data-fx="--s2:1>.93; --r2:0em>4em" data-ref="#panel" data-range="bottom@100 bottom@0">
+  <div class="panel" id="panel" data-fx="--s1:.93>1; --r1:4em>0em" data-ref="#panel" data-range="top@100 top@15">
+    <span class="kicker" data-i18n="ab.k">Über mich</span>
+    <h2 class="display"><span data-i18n="ab.h">Komm in meine Arme, mein <span class="hand">Little one.</span></span>
+      <svg class="paint heart" viewBox="0 0 200 200" aria-hidden="true" data-paint="4>4" data-ref="#panel" data-range="top@60 top@5">
+        <path d="M100 170 C 40 120, 10 80, 40 45 C 65 18, 95 35, 100 60 C 105 35, 135 18, 160 45 C 190 80, 160 120, 100 170 C 96 176, 92 182, 82 186"/></svg>
+    </h2>
+    <div class="about-cols">
+      <div data-in data-range="top@90 top@60">
+        <p class="lead rv-line" style="--i:0" data-i18n="ab.p1">Wenn du zu mir kommst, darfst du die Last des Alltags vor der Tür lassen. Hier ist ein Ort, der nur aus Wärme, Geborgenheit und bedingungsloser Fürsorge besteht.</p>
+        <p class="rv-line" style="--i:1" data-i18n="ab.p2">Als deine Mama Linda, sprich Caregiver, biete ich dir einen sicheren Raum, in dem du ganz du selbst sein darfst. Weiche Decken, sanftes Licht, ein Kuscheltier an der Hand und jemand, der geduldig auf dich achtet. Du musst nichts leisten, nichts beweisen und nicht stark sein.</p>
+        <p class="rv-line" style="--i:2" data-i18n="ab.p3">Streif deine Schuhe ab, kuschel dich in die Kissen und lass dich von Mami umsorgen. Ich streichle dir übers Haar, wiege dich leise und passe auf dich auf.</p>
+      </div>
+      <div data-in data-range="top@90 top@60">
+        <p class="rv-line" style="--i:0" data-i18n="ab.p4">Bei mir darfst du vollkommen in deine persönliche Regression eintauchen und wieder Kind sein. Jedes Little ist einzigartig, und ich freue mich, wenn du mir dein kleines Ich und deine Wünsche anvertraust.</p>
+        <p class="rv-line" style="--i:1" data-i18n="ab.p5">Ob du dich eher als AB oder DL empfindest, andere Seiten in dir trägst oder deine eigene ganz persönliche Mischung lebst: Lass es mich wissen. Ich möchte auf dich eingehen.</p>
+        <div class="consent rv-line" style="--i:2" data-i18n="ab.c"><b>Einvernehmlich, immer</b>Alles geschieht stets in voller Einvernehmlichkeit und auf gegenseitigem Konsens – deine Grenzen werden jederzeit geachtet. Spezielle Anliegen darfst du offen äussern. Ich höre dir zu und gehe liebevoll auf deine Bedürfnisse ein, solange sie sich innerhalb unserer gemeinsamen Grenzen bewegen.</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- FÜR DICH, WENN … -->
+<section class="why">
+  <h2 data-i18n="why.h">Du bist mein kleines Wunder – genau so, wie du bist.</h2>
+  <div class="why-list">
+    <div class="why-item display"><span class="t" data-fx="opacity:.25>1" data-ref="parent" data-range="top@92 top@72" data-i18n="why.1">Du möchtest deine Little-Seite in einem sicheren Rahmen leben</span>
+      <svg class="paint" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true" data-paint="4>4" data-ref="parent" data-range="top@85 top@55"><path d="M4 12 C 110 2, 250 20, 396 8"/></svg></div>
+    <div class="why-item display"><span class="t" data-fx="opacity:.25>1" data-ref="parent" data-range="top@92 top@72" data-i18n="why.2">Du trägst viel Verantwortung und darfst hier alles abgeben</span>
+      <svg class="paint" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true" data-paint="4>4" data-ref="parent" data-range="top@85 top@55"><path d="M4 8 C 140 18, 270 0, 396 12"/></svg></div>
+    <div class="why-item display"><span class="t" data-fx="opacity:.25>1" data-ref="parent" data-range="top@92 top@72" data-i18n="why.3">Du möchtest Windeln, Schnuller oder Strampler ohne Scham ausprobieren</span>
+      <svg class="paint" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true" data-paint="4>4" data-ref="parent" data-range="top@85 top@55"><path d="M4 12 C 120 4, 240 18, 396 6"/></svg></div>
+    <div class="why-item key display"><span class="t" data-fx="opacity:.25>1" data-ref="parent" data-range="top@92 top@72" data-i18n="why.4">Du wünschst dir liebevolle Fürsorge ganz ohne Sexualität</span>
+      <svg class="paint" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true" data-paint="4>4" data-ref="parent" data-range="top@85 top@55"><path d="M4 9 C 150 16, 260 2, 396 11"/></svg></div>
+  </div>
+</section>
+
+<!-- PREISE UND INFOS -->
+<section class="prices" id="infos">
+  <div class="prices-head" data-in data-range="top@90 top@60">
+    <h2 class="display" data-i18n="pr.h"><span class="rv-line" style="--i:0">Preise</span><span class="rv-line" style="--i:1">und Infos</span></h2>
+    <p class="rv-line" style="--i:2" data-i18n="pr.p">Alle Preise in Schweizer Franken. Termine und Wünsche besprechen wir vorab per E-Mail.</p>
+  </div>
+  <div class="pgroup" data-in data-range="top@90 top@60">
+    <img class="g-scene" src="img/s-online.jpg" alt="" aria-hidden="true" loading="lazy">
+    <h3 data-i18n="pr.on">Online-Betreuung</h3>
+    <div class="rule" style="--i:0"></div>
+    <div class="prow"><img class="pi" src="img/i-laptop.png" alt="" aria-hidden="true" loading="lazy"><span class="pl" data-i18n="pr.on">Online-Betreuung</span><span class="pn" data-i18n="pr.on.n">Pro 30 Minuten</span><span class="pp"><small>CHF</small>75</span></div>
+    <div class="rule" style="--i:1"></div>
+  </div>
+  <div class="pgroup" data-in data-range="top@90 top@50">
+    <h3><img class="g-ic" src="img/i-tuer.png" alt="" aria-hidden="true" loading="lazy"><span data-i18n="pr.pp">Betreuung in der ABDL Playpen Basel<small>An den Tagen, an denen ich dort bin</small></span></h3>
+    <div class="rule" style="--i:0"></div>
+    <div class="prow"><img class="pi" src="img/i-windel.png" alt="" aria-hidden="true" loading="lazy"><span class="pl" data-i18n="pr.r1">Wickelservice</span><span class="pn" data-i18n="pr.r1.n">30 Minuten</span><span class="pp"><small>CHF</small>100</span></div>
+    <div class="rule" style="--i:1"></div>
+    <div class="prow"><img class="pi" src="img/i-massage.png" alt="" aria-hidden="true" loading="lazy"><span class="pl" data-i18n="pr.r2">Wickelservice inkl. Massage</span><span class="pn" data-i18n="pr.r2.n">30 Minuten</span><span class="pp"><small>CHF</small>150</span></div>
+    <div class="rule" style="--i:2"></div>
+    <div class="prow"><img class="pi" src="img/i-teddy.png" alt="" aria-hidden="true" loading="lazy"><span class="pl" data-i18n="pr.r3">Babybetreuung</span><span class="pn" data-i18n="pr.r3.n">60 Minuten, so gestaltet, wie du es möchtest</span><span class="pp"><small>CHF</small>200</span></div>
+    <div class="rule" style="--i:3"></div>
+    <div class="prow"><img class="pi" src="img/i-uhr.png" alt="" aria-hidden="true" loading="lazy"><span class="pl" data-i18n="pr.r4">Buchungen ab drei Stunden</span><span class="pn" data-i18n="pr.r4.n">In Absprache. Auch buchbar an Tagen, an denen ich nicht fix in der Playpen bin.</span><span class="pp"><small>CHF</small>600</span></div>
+    <div class="rule" style="--i:4"></div>
+    <div class="prow"><img class="pi" src="img/i-bett.png" alt="" aria-hidden="true" loading="lazy"><span class="pl" data-i18n="pr.r5">Übernachtung mit liebevoller Betreuung</span><span class="pn" data-i18n="pr.r5.n">Davon maximal sechs Stunden betreut.</span><span class="pp"><small>CHF</small>1200</span></div>
+    <div class="rule" style="--i:5"></div>
+  </div>
+  <div class="pnote" data-in data-range="top@95 top@70">
+    <svg viewBox="0 0 40 40" fill="none" stroke="#c94f72" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M6 20L20 8l14 12v14H6z"/><path d="M16 34v-9h8v9"/></svg>
+    <p class="rv-line" data-i18n="pr.note">Weitere Möglichkeiten: bei dir zuhause, im Hotel oder Airbnb – es gelten die gleichen Preise. Wo eine Badewanne vorhanden ist, ist auch Badespass möglich.</p>
+  </div>
+</section>
+
+<!-- KONTAKT -->
+<section class="contact" id="kontakt">
+  <h2 class="display" data-in data-range="top@90 top@50" data-i18n="ct.h"><span class="rv-line" style="--i:0">Frag mich</span><span class="rv-line" style="--i:1"><span class="squeeze">unverbindlich</span></span></h2>
+  <p data-i18n="ct.p">Schreib mir, was du dir wünschst. Ich antworte persönlich und wir besprechen alles in Ruhe.</p>
+  <a class="pill" href="mailto:info@abdl-mami.ch">
+    <span class="pill-edge"></span><span class="pill-bg"><span></span></span>
+    <span class="pill-txt"><span data-t="info@abdl-mami.ch">info@abdl-mami.ch</span></span>
+    <svg class="burst" viewBox="0 0 26 26"><path d="M4 22 L13 13"/><path d="M13 24 L16 14"/><path d="M2 12 L12 10"/></svg>
+  </a>
+</section>
+</main>
+
+<footer class="foot" id="foot" data-in data-range="top@90 top@60" inert>
+  <div class="foot-grid">
+    <div class="foot-col"><h4 data-i18n="ft.contact">Kontakt</h4><div class="fl" style="--i:0"></div><p><a href="mailto:info@abdl-mami.ch">info@abdl-mami.ch</a></p><div class="fl" style="--i:1"></div><p data-i18n="ft.where">Basel &amp; nach Absprache</p></div>
+    <div class="foot-col"><h4 data-i18n="ft.areas">Bereiche</h4><div class="fl" style="--i:1"></div><p><a href="#angebote" data-wipe data-i18n="link.angebote">Angebote</a></p><div class="fl" style="--i:2"></div><p><a href="#ueber-mich" data-wipe data-i18n="link.ueber-mich">Über mich</a></p><div class="fl" style="--i:3"></div><p><a href="#infos" data-wipe data-i18n="link.infos">Preise und Infos</a></p></div>
+    <div class="foot-col"><h4 data-i18n="ft.note">Hinweis</h4><div class="fl" style="--i:2"></div><p data-i18n="ft.adult">Nur für Erwachsene (18+)</p><div class="fl" style="--i:3"></div><p data-i18n="ft.cons">Einvernehmlich, ohne Sexualität</p></div>
+  </div>
+  <div class="foot-big display" aria-hidden="true">mami<span class="dot"></span></div>
+  <div class="foot-small"><span>© 2026 abdl-mami.ch</span><span data-i18n="ft.draft">Redesign-Entwurf</span></div>
+</footer>
+
+<script>
+(() => {
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeOutSine = t => Math.sin(t * Math.PI / 2);
+
+$('.logo').innerHTML = [...'abdl-mami'].map((c, i) => `<span class="ch" style="--i:${i}">${c}</span>`).join('') + '<span class="dot"></span>';
+
+const tops = [30, 14, 38, 4, 25, 42, 12, 34];
+$('#checkH').innerHTML = [...'CHECK-UP'].map((c, i) =>
+  `<span class="lw" style="--t:${tops[i]}vh" aria-hidden="true"><span class="lt" data-in data-ref="parent" data-range="top@15 top@10">${c}</span></span>`).join('');
+
+function scribble(w, h, rows) {
+  const ov = w * .08, step = h / rows;
+  let d = `M ${-ov} ${step * .2}`;
+  for (let i = 0; i < rows; i++) {
+    const y = step * (i + .5), right = i % 2 === 0;
+    d += ` Q ${w / 2} ${y + (right ? -step * .55 : step * .55)} ${right ? w + ov : -ov} ${y + step * .5}`;
+  }
+  return d;
+}
+
+class Painter {
+  constructor(svg, min, max) {
+    this.svg = svg; this.path = svg.querySelector('path'); this.min = min; this.max = max; this.p = -1;
+    if (svg.dataset.scribble) { const [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number); this.path.setAttribute('d', scribble(w, h, +svg.dataset.scribble)); }
+    this.L = this.path.getTotalLength(); this.set(0);
+  }
+  set(p) {
+    if (p === this.p) return; this.p = p;
+    const len = this.L * p;
+    this.path.setAttribute('stroke-width', this.min + (this.max - this.min) * p);
+    this.path.setAttribute('stroke-dasharray', `${len} ${this.L + 1}`);
+    this.path.setAttribute('stroke-linecap', len > 0 ? 'round' : 'butt');
+    this.svg.style.visibility = p > 0 ? 'visible' : 'hidden';
+  }
+}
+
+const stages = {};
+const items = $$('[data-range]').map(el => {
+  const ref = el.dataset.ref === 'parent' ? el.parentElement : el.dataset.ref ? $(el.dataset.ref) : el;
+  const [a, b] = el.dataset.range.split(/\s+/).map(t => { const [e, v] = t.split('@'); return { e, v: parseFloat(v) / 100 }; });
+  const it = { el, ref, a, b, start: 0, end: 1, p: -1, on: false };
+  if (el.dataset.fx) it.fx = el.dataset.fx.split(';').map(s => s.trim()).filter(Boolean).map(s => {
+    const i = s.indexOf(':'), k = s.slice(0, i).trim(), [f, t] = s.slice(i + 1).split('>');
+    return { k, f: parseFloat(f), t: parseFloat(t), u: (t.trim().match(/[a-z%]+$/) || [''])[0] };
+  });
+  if (el.dataset.paint) { const [mn, mx] = el.dataset.paint.split('>').map(Number); it.paint = new Painter(el, mn, mx); }
+  if (el.dataset.in !== undefined) it.inMode = el.dataset.in || 'start';
+  if (el.dataset.stage) it.stage = el.dataset.stage;
+  it.ease = el.dataset.ease === 'out' ? easeOutCubic : null;
+  return it;
+});
+
+let vh = innerHeight;
+function measure() {
+  vh = innerHeight;
+  const root = document.documentElement; root.classList.add('measuring');
+  for (const it of items) {
+    const r = it.ref.getBoundingClientRect(), top = r.top + scrollY, h = r.height;
+    const pos = e => e === 'top' ? top : e === 'bottom' ? top + h : top + h / 2;
+    it.start = pos(it.a.e) - vh * it.a.v; it.end = pos(it.b.e) - vh * it.b.v;
+    if (it.end === it.start) it.end = it.start + 1;
+  }
+  root.classList.remove('measuring'); update(true);
+}
+function applyFx(it, p) {
+  const s = it.el.style; let tf = '';
+  for (const f of it.fx) {
+    const v = f.f + (f.t - f.f) * p;
+    if (f.k.startsWith('--')) s.setProperty(f.k, v + f.u);
+    else if (f.k === 'opacity') s.opacity = v;
+    else if (f.k === 'x') tf += `translate3d(${v}${f.u},0,0) `;
+    else if (f.k === 'y') tf += `translate3d(0,${v}${f.u},0) `;
+    else if (f.k === 'rotate') tf += `rotate(${v}deg) `;
+    else if (f.k === 'scale') tf += `scale(${v}) `;
+  }
+  if (tf) s.transform = tf;
+}
+let sy = scrollY;
+function update(force) {
+  const raw = scrollY;
+  for (const it of items) {
+    let p = clamp((sy - it.start) / (it.end - it.start));
+    if (it.ease) p = it.ease(p);
+    if (force || p !== it.p) {
+      it.p = p;
+      if (it.fx) applyFx(it, p);
+      if (it.paint) it.paint.set(p);
+      if (it.stage && stages[it.stage]) stages[it.stage](p, it.el, force);
+    }
+    if (it.inMode) {
+      const rp = (raw - it.start) / (it.end - it.start);
+      const want = it.inMode === 'end' ? rp >= 1 : rp > 0;
+      if (want !== it.on) { it.on = want; it.el.classList.toggle('in', want); }
+    }
+  }
+}
+let lastT = performance.now();
+const lerpK = (k, dt) => 1 - Math.pow(1 - k, dt / 16.667);
+function loop(now = performance.now()) {
+  const dt = Math.min(100, now - lastT); lastT = now;
+  sy = RM ? scrollY : sy + (scrollY - sy) * lerpK(.16, dt);
+  if (Math.abs(scrollY - sy) < .1) sy = scrollY;
+  update(false); requestAnimationFrame(loop);
+}
+
+stages.fan = (p, el, force) => {
+  const cards = $$('.fcard', el), n = cards.length;
+  const k = p <= 0 ? 0 : Math.min(n, 1 + Math.floor(p * n * .999));
+  if (k === el._k && !force) return; el._k = k;
+  const W = cards[0].offsetWidth;
+  const gap = Math.min(W * .84, (innerWidth - 32 - W) / Math.max(1, k - 1));   // spread to the available width
+  const rot = [-6, 4, -2, 5, -4, 3], dy = [18, 6, 0, 8, 2, 20];
+  cards.forEach((c, i) => {
+    if (i < k) { c.style.transform = `translate(${(i - (k - 1) / 2) * gap}px, ${dy[i]}px) rotate(${rot[i]}deg)`; c.classList.add('shown'); c.style.zIndex = i; }
+    else { c.style.transform = `translate(0, 70vh) rotate(${rot[i] * 3}deg)`; c.classList.remove('shown'); }
+  });
+};
+
+class Reveal {
+  constructor(card) {
+    this.card = card; this.head = 0; this.tail = 0; this.tok = 0;
+    const id = 'm' + Math.random().toString(36).slice(2, 8);
+    const full = card.querySelector('.full').textContent;
+    const wrap = document.createElement('div'); wrap.className = 'rv'; wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = `<svg><defs><mask id="${id}" maskUnits="userSpaceOnUse"><path fill="none" stroke="#fff" stroke-linejoin="round" stroke-linecap="round"/></mask></defs>
+      <foreignObject x="0" y="0" mask="url(#${id})"><div xmlns="http://www.w3.org/1999/xhtml" class="rv-face"><b>Check-up</b><span class="rv-txt">${full}</span></div></foreignObject></svg>`;
+    card.appendChild(wrap);
+    this.face = wrap.querySelector('.rv-txt'); this.svg = wrap.querySelector('svg'); this.path = wrap.querySelector('path'); this.fo = wrap.querySelector('foreignObject');
+    this.size();
+    card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') this.to(this.L, 0, true); });
+    card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') this.to(this.head, this.head); });
+  }
+  size() {
+    const w = this.card.offsetWidth, h = this.card.offsetHeight;
+    this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`); this.fo.setAttribute('width', w); this.fo.setAttribute('height', h);
+    this.path.setAttribute('d', scribble(w, h, 4)); this.path.setAttribute('stroke-width', h / 4 * 1.7);
+    this.L = this.path.getTotalLength(); this.render();
+  }
+  to(h, t, opening) {
+    if (opening && this.head - this.tail < 1) this.head = this.tail = 0;
+    const h0 = this.head, t0 = this.tail, tok = ++this.tok, t1 = performance.now(), dur = RM ? 1 : 520;
+    const step = now => {
+      if (tok !== this.tok) return;
+      const k = easeOutCubic(clamp((now - t1) / dur));
+      this.head = h0 + (h - h0) * k; this.tail = t0 + (t - t0) * k; this.render();
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  render() {
+    const len = Math.max(0, this.head - this.tail);
+    this.path.setAttribute('stroke-dasharray', `${len} ${this.L * 2}`);
+    this.path.setAttribute('stroke-dashoffset', -this.tail);
+    this.svg.style.visibility = len > .5 ? 'visible' : 'hidden';
+  }
+}
+const reveals = matchMedia('(pointer:fine)').matches ? $$('.fcard').map(c => new Reveal(c)) : [];
+
+const cur = $('#cur'), dot = $('.cur-dot', cur), blob = $('.cur-blob', cur);
+let mx = -100, my = -100, bx = -100, by = -100;
+if (matchMedia('(pointer:fine)').matches && !RM) {
+  document.body.classList.add('has-cursor');
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; dot.style.transform = `translate3d(${mx}px,${my}px,0)`; }, { passive: true });
+  document.addEventListener('pointerover', e => cur.classList.toggle('accent', !!e.target.closest('a,button')));
+  let fT = performance.now();
+  (function follow(now = performance.now()) {
+    const k = lerpK(.18, Math.min(100, now - fT)); fT = now;
+    bx += (mx - bx) * k; by += (my - by) * k; blob.style.left = bx + 'px'; blob.style.top = by + 'px';
+    requestAnimationFrame(follow);
+  })();
+}
+
+/* three-layer wipe; relative offsets survive window resizes */
+const layers = $$('.lyr').reverse(), loader = $('#loader');
+const OFF_R = 'translateX(calc(100% + 40vh))', OFF_L = 'translateX(calc(-100% - 40vh))', ON = 'translateX(0)';
+function sweep(dir) {
+  loader.style.visibility = 'visible';
+  const done = () => { if (dir === 'out') { loader.classList.remove('cover'); loader.style.visibility = 'hidden'; } };
+  if (RM) { loader.classList.toggle('cover', dir === 'in'); layers.forEach(l => l.style.transform = dir === 'in' ? ON : OFF_L); done(); return Promise.resolve(); }
+  loader.classList.add('cover');
+  const order = dir === 'in' ? [...layers].reverse() : layers;
+  return Promise.all(order.map((l, i) => l.animate(
+    dir === 'in' ? [{ transform: OFF_R }, { transform: ON }] : [{ transform: ON }, { transform: OFF_L }],
+    { duration: 1070, delay: i * 90, easing: 'cubic-bezier(.39,.575,.565,1)', fill: 'forwards' }).finished)).then(done);
+}
+const nav = $('#nav'), menuBtn = $('#menuBtn');
+const closeMenu = () => { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); };
+let wiping = false;
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-wipe]'); if (!a) return;
+  const target = $(a.getAttribute('href')); if (!target) return;
+  e.preventDefault(); if (wiping) return; wiping = true; closeMenu();
+  sweep('in').then(() => {
+    scrollTo({ top: target.id === 'start' ? 0 : target.getBoundingClientRect().top + scrollY, behavior: 'instant' });
+    sy = scrollY; update(true);
+    if (target.id === 'start') { document.body.classList.remove('is-ready'); void document.body.offsetWidth; }
+    history.replaceState(null, '', '#' + target.id);
+    return new Promise(r => setTimeout(r, 120));
+  }).then(() => { document.body.classList.add('is-ready'); return sweep('out'); }).finally(() => { wiping = false; });
+});
+menuBtn.addEventListener('click', () => { const o = !nav.classList.contains('open'); nav.classList.toggle('open', o); menuBtn.setAttribute('aria-expanded', o); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); menuBtn.focus(); } });
+
+/* languages: DE is read from the markup; EN + IT follow the original site's own translations */
+const SQ = t => `<span class="squeeze">${t}</span>`;
+const I18N = {
+  de: { ld: 'Nest wird gewärmt…', title: 'abdl-mami.ch – Adult Baby Betreuung & Kuschelzeit',
+        desc: 'Mama Linda: Adult-Baby-Betreuung, Geborgenheit und Kuschelzeit in der Schweiz. Nur für Erwachsene, ganz ohne Sexualität.' },
+  en: {
+    ld: 'Warming the nest…', title: 'abdl-mami.ch – Adult baby care & cuddle time',
+    desc: 'Mama Linda: adult baby care, safety and cuddle time in Switzerland. Adults only, entirely without sexuality.',
+    'lang.group': 'Language', 'nav.label': 'Main navigation', 'nav.home': 'abdl-mami.ch, back to top',
+    'gate.t': 'Adults only', 'gate.p': 'This site is for adults aged 18 and over. Everything happens with mutual consent and entirely without sexuality.', 'gate.btn': 'Step inside',
+    'nav.menu': 'Menu', 'nav.close': 'Close', 'nav.cta': 'Enquire',
+    'link.angebote': 'Services', 'link.ueber-mich': 'About me', 'link.infos': 'Prices &amp; Info', 'link.kontakt': 'Contact',
+    'hero.h': `<span class="rv-line" style="--i:0">Step inside and</span><span class="rv-line" style="--i:1">feel the</span><span class="rv-line" style="--i:2">${SQ('nest-warmth')} of</span><span class="rv-line" style="--i:3">your Mama Linda</span>`,
+    'hero.sub': '<span class="rv-line" style="--i:0">A place where you find safety</span><span class="rv-line" style="--i:1">and are allowed to let go completely.</span>',
+    'hero.cta1': 'See the services', 'hero.cta2': 'Ask without obligation',
+    'hero.alt': 'Mama Linda lovingly tucks a star quilt over an armchair with a teddy and a picture book',
+    'off.k': 'The services',
+    'off.h': '<span class="rv-line" style="--i:0">Two areas,</span><span class="rv-line" style="--i:1">mix and match</span><span class="small"><span class="rv-line" style="--i:0">however you like. Everything happens</span><span class="rv-line" style="--i:1">at your pace, tailored to your wishes.</span></span>',
+    'off.tag': 'Area 1 · Mama’s Care &amp; Safety',
+    'c1.t': 'Cuddling', 'c1.p': 'Gentle cuddling, lying firmly in Mama’s arms and feeling the nest warmth.',
+    'c2.t': 'Reading aloud', 'c2.p': 'Gentle reading aloud until you peacefully drift into naptime.',
+    'c3.t': 'Tuck-in ritual', 'c3.p': 'Careful, snug wrapping in the blanket for a feeling of absolute safety.',
+    'c4.t': 'Changing', 'c4.p': 'Loving diaper change with gentle cleaning, powder and/or creaming. On request Mama changes your diaper with small and/or big business.',
+    'c5.t': 'Bath time', 'c5.p': 'Lovingly being bathed or washed by Mama’s hands. Gentle soaping and creaming.',
+    'c6.t': 'Playing', 'c6.p': 'I also love to play with you: drawing, building towers, etc.',
+    sum: 'You don’t have to achieve anything. You may simply be yourself.',
+    'chk.k': 'Area 2 · Professional nurse check-up', 'chk.d': 'Professional nurse check-up for you, dear baby.',
+    'f1.t': 'Temperature', 'f1.p': 'Measuring your temperature.',
+    'f2.t': 'Listening', 'f2.p': 'Listening with the stethoscope – heart, lungs and tummy.',
+    'f3.t': 'Reflexes', 'f3.p': 'Gently testing your reflexes.',
+    'f4.t': 'Little teeth', 'f4.p': 'Patiently checking that everything is fine with your little teeth and in your mouth.',
+    'f5.t': 'Ears, throat, eyes', 'f5.p': 'Gently looking in ears, throat or eyes.',
+    'f6.t': 'Band-aids &amp; bandages', 'f6.p': 'Pain-free band-aids on small spots, gently applying bandages.',
+    'chk.more': 'Dear baby, do you have more wishes in this area? <a href="mailto:info@abdl-mami.ch">Ask me.</a>',
+    'ab.k': 'About me', 'ab.h': 'Come into my arms, my <span class="hand">Little one.</span>',
+    'ab.p1': 'When you come to me, you may leave the weight of everyday life at the door. Here is a place made only of warmth, safety and unconditional care.',
+    'ab.p2': 'As your Mama Linda, your Caregiver, I offer you a safe space where you are allowed to be completely yourself. Soft blankets, gentle light, a cuddly toy in your hand and someone who watches over you patiently. You don’t have to achieve anything, prove anything or be strong.',
+    'ab.p3': 'Take off your shoes, snuggle into the cushions and let Mama take care of you. I stroke your hair, rock you gently and keep you safe.',
+    'ab.p4': 'With me, you can dive completely into your personal regression and be a child again. Every Little is unique, and I am happy when you entrust me with your little self and your wishes.',
+    'ab.p5': 'Whether you see yourself more as an AB or DL, carry other sides within you or live your very own personal mix: let me know. I want to respond to you.',
+    'ab.c': '<b>Always consensual</b>Everything always happens in full mutual consent – your boundaries are respected at all times. You are welcome to voice special wishes openly. I listen to you and lovingly respond to your needs, as long as they stay within our shared boundaries.',
+    'why.h': 'You are my little wonder – exactly as you are.',
+    'why.1': 'You want to live your little side in a safe setting', 'why.2': 'You carry a lot of responsibility and may hand it all over here',
+    'why.3': 'You want to try diapers, a pacifier or a romper without shame', 'why.4': 'You wish for loving care entirely without sexuality',
+    'pr.h': '<span class="rv-line" style="--i:0">Prices</span><span class="rv-line" style="--i:1">&amp; Info</span>',
+    'pr.p': 'All prices in Swiss francs. We discuss appointments and wishes by email in advance.',
+    'pr.on': 'Online care', 'pr.on.n': 'Every 30 minutes',
+    'pr.pp': 'Care at the ABDL Playpen Basel<small>On the days I am there</small>',
+    'pr.r1': 'Diaper service', 'pr.r1.n': '30 minutes', 'pr.r2': 'Diaper service incl. massage', 'pr.r2.n': '30 minutes',
+    'pr.r3': 'Baby care', 'pr.r3.n': '60 minutes, designed just as you like',
+    'pr.r4': 'Bookings from three hours', 'pr.r4.n': 'By arrangement. Also bookable on days I am not regularly at the playpen.',
+    'pr.r5': 'Overnight stay with loving care', 'pr.r5.n': 'Of which a maximum of six hours are supervised.',
+    'pr.note': 'Other options: at your home, in a hotel or Airbnb – the same prices apply. Where a bathtub is available, bath-time fun is also possible.',
+    'ct.h': `<span class="rv-line" style="--i:0">Ask without</span><span class="rv-line" style="--i:1">${SQ('obligation')}</span>`,
+    'ct.p': 'Write to me about what you wish for. I reply personally and we talk everything through calmly.',
+    'ft.contact': 'Contact', 'ft.where': 'Basel &amp; by arrangement', 'ft.areas': 'Sections', 'ft.note': 'Note',
+    'ft.adult': 'Adults only (18+)', 'ft.cons': 'Consensual, without sexuality', 'ft.draft': 'Redesign draft'
+  },
+  it: {
+    ld: 'Scaldo il nido…', title: 'abdl-mami.ch – Assistenza adult baby e coccole',
+    desc: 'Mamma Linda: assistenza adult baby, protezione e coccole in Svizzera. Solo per adulti, completamente senza sessualità.',
+    'lang.group': 'Lingua', 'nav.label': 'Navigazione principale', 'nav.home': 'abdl-mami.ch, torna all’inizio',
+    'gate.t': 'Solo per adulti', 'gate.p': 'Questo sito è rivolto ad adulti dai 18 anni in su. Tutto avviene con consenso reciproco e completamente senza sessualità.', 'gate.btn': 'Entra',
+    'nav.menu': 'Menu', 'nav.close': 'Chiudi', 'nav.cta': 'Richiedi',
+    'link.angebote': 'Offerte', 'link.ueber-mich': 'Chi sono', 'link.infos': 'Prezzi e Info', 'link.kontakt': 'Contatto',
+    'hero.h': `<span class="rv-line" style="--i:0">Entra e senti</span><span class="rv-line" style="--i:1">il ${SQ('caldo del nido')}</span><span class="rv-line" style="--i:2">della tua</span><span class="rv-line" style="--i:3">Mamma Linda</span>`,
+    'hero.sub': '<span class="rv-line" style="--i:0">Un luogo dove trovi protezione</span><span class="rv-line" style="--i:1">e puoi lasciarti andare completamente.</span>',
+    'hero.cta1': 'Guarda le offerte', 'hero.cta2': 'Chiedi senza impegno',
+    'hero.alt': 'Mamma Linda copre con amore una poltrona con orsetto e libro illustrato con una coperta di stelle',
+    'off.k': 'Le offerte',
+    'off.h': '<span class="rv-line" style="--i:0">Due aree,</span><span class="rv-line" style="--i:1">da combinare</span><span class="small"><span class="rv-line" style="--i:0">come preferisci. Tutto avviene</span><span class="rv-line" style="--i:1">al tuo ritmo, in base ai tuoi desideri.</span></span>',
+    'off.tag': 'Area 1 · Le cure e la tenerezza di Mamma',
+    'c1.t': 'Coccole', 'c1.p': 'Coccole dolci, stare stretto tra le braccia di Mamma e sentire il calore del nido.',
+    'c2.t': 'Lettura', 'c2.p': 'Letture dolci finché non scivoli pacificamente nel pisolino.',
+    'c3.t': 'Rituale del tuck-in', 'c3.p': 'Avvolgerti delicatamente e saldamente nella coperta per una sensazione di assoluta sicurezza.',
+    'c4.t': 'Cambio', 'c4.p': 'Cambio pannolino affettuoso con delicata pulizia, cipria e/o crema. Su richiesta Mamma cambia il tuo pannolino con piccoli e/o grandi bisogni.',
+    'c5.t': 'Bagnetto', 'c5.p': 'Essere lavato o fatto il bagnetto dalle mani di Mamma. Insaponatura e crema dolci.',
+    'c6.t': 'Gioco', 'c6.p': 'Gioco volentieri con te: disegnare, costruire torri, ecc.',
+    sum: 'Non devi fare nulla. Puoi semplicemente essere te stesso.',
+    'chk.k': 'Area 2 · Check-up professionale dell’infermiera', 'chk.d': 'Check-up professionale dell’infermiera per te, tesoro.',
+    'f1.t': 'Febbre', 'f1.p': 'Misurare la febbre.',
+    'f2.t': 'Auscultazione', 'f2.p': 'Ascolto con lo stetoscopio – cuore, polmoni e pancino.',
+    'f3.t': 'Riflessi', 'f3.p': 'Test delicato dei tuoi riflessi.',
+    'f4.t': 'Dentini', 'f4.p': 'Controllo paziente che i tuoi dentini e la tua bocca siano tutti a posto.',
+    'f5.t': 'Orecchie, gola, occhi', 'f5.p': 'Guardare delicatamente nelle orecchie, in gola o negli occhi.',
+    'f6.t': 'Cerotti e bende', 'f6.p': 'Cerotti senza dolore sui piccoli punti, applicazione delicata di bende.',
+    'chk.more': 'Tesoro, hai altri desideri in questo ambito? <a href="mailto:info@abdl-mami.ch">Chiedimi.</a>',
+    'ab.k': 'Chi sono', 'ab.h': 'Vieni tra le mie braccia, <span class="hand">Little one.</span>',
+    'ab.p1': 'Quando vieni da me, puoi lasciare il peso della vita quotidiana fuori dalla porta. Qui c’è un luogo fatto solo di calore, protezione e cura incondizionata.',
+    'ab.p2': 'Come tua Mamma Linda, la tua Caregiver, ti offro uno spazio sicuro dove puoi essere completamente te stesso. Coperte morbide, luce gentile, un peluche in mano e qualcuno che ti guarda con pazienza. Non devi fare nulla, dimostrare nulla o essere forte.',
+    'ab.p3': 'Togliti le scarpe, accoccolati tra i cuscini e lasciati accudire da Mamma. Ti accarezzo i capelli, ti cullo dolcemente e mi prendo cura di te.',
+    'ab.p4': 'Con me puoi immergerti completamente nella tua regressione personale e tornare di nuovo bambino. Ogni Little è unico e sono felice quando mi affidi il tuo piccolo io e i tuoi desideri.',
+    'ab.p5': 'Che tu ti senta più AB o DL, porti dentro altri lati di te o viva il tuo mix del tutto personale: fammelo sapere. Voglio venirti incontro.',
+    'ab.c': '<b>Sempre consensuale</b>Tutto avviene sempre nel pieno consenso reciproco – i tuoi limiti sono rispettati in ogni momento. Puoi esprimere apertamente desideri particolari. Ti ascolto e rispondo con amore ai tuoi bisogni, finché restano entro i nostri limiti condivisi.',
+    'why.h': 'Sei la mia piccola meraviglia – esattamente così come sei.',
+    'why.1': 'Vuoi vivere il tuo lato little in un contesto sicuro', 'why.2': 'Porti molte responsabilità e qui puoi lasciarle andare',
+    'why.3': 'Vuoi provare pannolini, ciuccio o tutina senza vergogna', 'why.4': 'Desideri cure affettuose completamente senza sessualità',
+    'pr.h': '<span class="rv-line" style="--i:0">Prezzi</span><span class="rv-line" style="--i:1">e Info</span>',
+    'pr.p': 'Tutti i prezzi in franchi svizzeri. Appuntamenti e desideri li concordiamo prima via e-mail.',
+    'pr.on': 'Assistenza online', 'pr.on.n': 'Ogni 30 minuti',
+    'pr.pp': 'Assistenza presso l’ABDL Playpen Basel<small>Nei giorni in cui sono presente</small>',
+    'pr.r1': 'Cambio pannolino', 'pr.r1.n': '30 minuti', 'pr.r2': 'Cambio pannolino con massaggio', 'pr.r2.n': '30 minuti',
+    'pr.r3': 'Assistenza per il bambino', 'pr.r3.n': '60 minuti, organizzata come preferisci',
+    'pr.r4': 'Prenotazioni da tre ore', 'pr.r4.n': 'Di comune accordo. Anche prenotabile nei giorni in cui non sono stabilmente in playpen.',
+    'pr.r5': 'Pernottamento con assistenza affettuosa', 'pr.r5.n': 'Di cui un massimo di sei ore di assistenza.',
+    'pr.note': 'Altre possibilità: a casa tua, in hotel o Airbnb – valgono gli stessi prezzi. Dove c’è una vasca da bagno, è possibile anche divertirsi con il bagnetto.',
+    'ct.h': `<span class="rv-line" style="--i:0">Chiedi</span><span class="rv-line" style="--i:1">${SQ('senza impegno')}</span>`,
+    'ct.p': 'Scrivimi cosa desideri. Ti rispondo personalmente e ne parliamo con calma.',
+    'ft.contact': 'Contatto', 'ft.where': 'Basilea e su accordo', 'ft.areas': 'Sezioni', 'ft.note': 'Nota',
+    'ft.adult': 'Solo per adulti (18+)', 'ft.cons': 'Consensuale, senza sessualità', 'ft.draft': 'Bozza di redesign'
+  }
+};
+const LANG_NAMES = { de: 'Deutsch', en: 'English', it: 'Italiano' };
+$$('[data-i18n]').forEach(el => { I18N.de[el.dataset.i18n] ??= el.innerHTML; });
+$$('[data-i18n-label]').forEach(el => { I18N.de[el.dataset.i18nLabel] ??= el.getAttribute('aria-label'); });
+$$('[data-i18n-alt]').forEach(el => { I18N.de[el.dataset.i18nAlt] ??= el.alt; });
+$$('.lang').forEach(g => { g.innerHTML = Object.keys(LANG_NAMES).map(l => `<button type="button" data-lang="${l}" lang="${l}" aria-label="${LANG_NAMES[l]}" aria-pressed="false">${l.toUpperCase()}</button>`).join(''); });
+let lang = 'de';
+function setLang(l, relayout = true) {
+  if (!I18N[l]) l = 'de';
+  lang = l; const t = k => I18N[l][k] ?? I18N.de[k];
+  $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (el.innerHTML !== v) el.innerHTML = v; if (el.hasAttribute('data-t')) el.dataset.t = el.textContent; });
+  $$('[data-i18n-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
+  $$('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
+  $('#ldWord').innerHTML = [...t('ld')].map((ch, i) => ch === ' ' ? '&nbsp;' : `<i style="--i:${i}">${ch}</i>`).join('');
+  document.documentElement.lang = l; document.title = t('title');
+  $('meta[name="description"]').setAttribute('content', t('desc'));
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  reveals.forEach(r => { r.face.textContent = r.card.querySelector('.full').textContent; });
+  try { localStorage.setItem('mami-lang', l); } catch {}
+  if (relayout) { measure(); reveals.forEach(r => r.size()); update(true); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('.lang button'); if (b && b.dataset.lang !== lang) setLang(b.dataset.lang); });
+setLang((() => { try { return localStorage.getItem('mami-lang'); } catch { return null; } })() || 'de', false);
+
+/* boot: count, then the 18+ gate (remembered for the session), then sweep out */
+addEventListener('resize', () => { measure(); reveals.forEach(r => r.size()); });
+history.scrollRestoration = 'manual'; scrollTo(0, 0);
+const count = $('#ldCount');
+const fontsReady = Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]);
+const counted = new Promise(res => {
+  if (RM) { count.textContent = '100%'; return res(); }
+  const t0 = performance.now();
+  (function tickCount(now) { const k = clamp((now - t0) / 1300); count.textContent = Math.round(easeOutSine(k) * 100) + '%'; k < 1 ? requestAnimationFrame(tickCount) : res(); })(t0);
+});
+const ok = () => { try { return sessionStorage.getItem('mami-18') === '1'; } catch { return false; } };
+function enter() {
+  try { sessionStorage.setItem('mami-18', '1'); } catch {}
+  ['#main', '#nav', '#foot'].forEach(s => $(s).inert = false);
+  loader.classList.remove('gated');
+  document.body.classList.remove('is-loading');
+  setTimeout(() => document.body.classList.add('is-ready'), 250);
+  const hash = location.hash && $(location.hash);
+  if (hash && hash.id !== 'start') { scrollTo({ top: hash.getBoundingClientRect().top + scrollY, behavior: 'instant' }); sy = scrollY; update(true); }
+  return sweep('out').then(() => { if (!hash || hash.id === 'start') $('.hero .pill').focus({ preventScroll: true }); });
+}
+$('#enterBtn').addEventListener('click', enter);
+Promise.all([fontsReady, counted]).then(() => {
+  measure(); reveals.forEach(r => r.size()); requestAnimationFrame(loop);
+  if (ok()) return enter();
+  loader.classList.add('gated');
+  setTimeout(() => $('#enterBtn').focus(), 300);
+});
+})();
+</script>
+</body>
+</html>
