@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Numisma: a cabinet of coins</title>
+<meta name="description" content="Seven coins from Athens to the Moon. Turn each one over and read its history.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root{
+  --bg:#e8e7e3; --ink:#191612; --mute:rgba(25,22,18,.56); --rule:rgba(25,22,18,.2);
+  --acc:#4d7568;
+  --serif:'Libre Caslon Display','Times New Roman',serif;
+  --sans:'Instrument Sans',system-ui,-apple-system,sans-serif;
+  --glide:cubic-bezier(.32,.72,0,1);
+  --roll:cubic-bezier(.65,0,.35,1);
+}
+*{box-sizing:border-box}
+html{font-size:calc(clamp(992px,100vw,3840px) / 120);-webkit-text-size-adjust:100%;scroll-behavior:auto}
+@media (max-width:991px){html{font-size:clamp(11px,3.2vw,14px)}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1.15rem;line-height:1.5;-webkit-font-smoothing:antialiased}
+body.is-gallery{overflow:hidden;height:100dvh;touch-action:none;overscroll-behavior:none}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.label{font:600 .8rem/1.35 var(--sans);letter-spacing:.2em;text-transform:uppercase}
+
+#gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:3;pointer-events:none;display:block}
+.grain{position:fixed;inset:-100px;z-index:60;pointer-events:none;opacity:.16;mix-blend-mode:multiply;background-image:var(--noise);animation:grain .9s steps(3) infinite}
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-37px,21px)}66%{transform:translate(18px,-44px)}}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:50;background:var(--bg);transition:opacity .8s var(--glide)}
+#loader.out{opacity:0;pointer-events:none}
+
+/* ---------- rolling digits ---------- */
+.roller{display:inline-flex;align-items:baseline;line-height:1}
+.drum{display:inline-block;height:1em;overflow:hidden;width:.64em;text-align:center;transition:opacity .4s}
+.drum.lead{opacity:.22}
+.col{display:block;will-change:transform}
+.col span{display:block;height:1em;line-height:1}
+.sep{display:inline-block}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:1.7rem 2rem;pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav{transition:color .3s}
+.nav.on-dark{color:var(--bg)}
+.logo{font:400 1.9rem/1 var(--serif);letter-spacing:-.02em;text-decoration:none}
+.nav-r{position:relative;display:flex;align-items:center}
+.nav-items{display:flex;gap:2.6rem}
+.mask{display:inline-block;overflow:hidden;vertical-align:top;padding:.15em 0;margin:-.15em 0}
+.roll{display:inline-block;transition:transform .4s var(--roll) calc(var(--i,0) * .05s)}
+.nav-items a,.nav-items button{background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+.nav-items a:hover,.nav-items button:hover,.nav-items button[aria-expanded=true]{text-decoration:underline;text-underline-offset:.3em}
+.nav.loading .nav-items .roll{transform:translateY(-105%)}
+.status{position:absolute;right:0;top:0;white-space:nowrap;color:var(--acc)}
+.status .roll{transform:translateY(105%);display:inline-flex;align-items:center;gap:.6em}
+.nav.loading .status .roll{transform:none}
+.spin{width:.85em;height:.85em;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+
+.index{position:fixed;top:4.6rem;right:2rem;z-index:31;width:min(30rem,calc(100vw - 4rem));background:var(--bg);border:1px solid var(--rule);clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .5s var(--glide),visibility 0s .5s}
+.index.open{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .5s var(--glide)}
+.index ol{list-style:none;margin:0;padding:0}
+.index li+li{border-top:1px solid var(--rule)}
+.index button{display:grid;grid-template-columns:2.2rem 1fr auto;gap:.8rem;align-items:baseline;width:100%;padding:.9rem 1.2rem;background:none;border:0;text-align:left;cursor:pointer}
+.index button:hover,.index button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.index .nm{font:400 1.6rem/1.1 var(--serif);text-transform:uppercase;letter-spacing:-.01em}
+.index .yr,.index .no{font-size:.95rem;color:inherit;opacity:.6}
+
+/* ---------- gallery overlay ---------- */
+#gallery{position:fixed;inset:0;z-index:2;pointer-events:none;transition:opacity .45s}
+#gallery a,#gallery button{pointer-events:auto}
+body.is-leaving #gallery,body.is-detail #gallery{opacity:0}
+body.is-detail #gallery{visibility:hidden}
+body.is-intro #gallery{opacity:0;transition:opacity .2s}
+body.is-intro #gallery *{pointer-events:none}
+.intro-hint{position:fixed;left:50%;bottom:9vh;z-index:51;transform:translateX(-50%);margin:0;display:flex;flex-direction:column;align-items:center;gap:.8rem;pointer-events:none;opacity:0;transition:opacity .5s}
+body.is-intro .intro-hint{opacity:1}
+.intro-hint .open{color:var(--ink)}
+.intro-hint .sub,.intro-hint .track{opacity:0;transition:opacity .6s .9s}
+body.intro-ready .intro-hint .sub,body.intro-ready .intro-hint .track{opacity:1}
+.intro-hint .sub{color:var(--mute);font-size:.7rem}
+.intro-hint .track{width:1px;height:3.2rem;background:var(--rule);position:relative;overflow:hidden}
+.intro-hint .track::after{content:"";position:absolute;left:0;top:0;width:1px;height:40%;background:var(--ink);animation:drip 1.6s var(--roll) infinite}
+@keyframes drip{from{transform:translateY(-100%)}to{transform:translateY(260%)}}
+.g-info{position:absolute;top:7.4rem;left:2rem;width:27rem}
+.g-info .label{color:var(--mute)}
+.g-title{margin:.7rem 0 .2rem;font:400 5.4rem/.9 var(--serif);text-transform:uppercase;letter-spacing:-.03em;overflow:hidden;padding-bottom:.06em}
+.g-title a{text-decoration:none;display:block}
+.g-title a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.08em}
+.t-in{display:block;animation:rise .8s var(--glide) both}
+@keyframes rise{from{transform:translateY(105%)}}
+.g-sub{margin:0 0 1.6rem;color:var(--mute)}
+.rows{margin:0}
+.rows>div{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--rule);padding:.55rem 0;align-items:baseline}
+.rows>div:last-child{border-bottom:1px solid var(--rule)}
+.rows dt{font:600 .8rem/1.35 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.rows dd{margin:0;text-align:right}
+.g-counters{position:absolute;left:50%;bottom:2.2rem;transform:translateX(-50%);display:flex;gap:4.4rem}
+.ctr{display:flex;flex-direction:column;gap:.5rem}
+.ctr .label{color:var(--mute)}
+.big{font:400 4.6rem/1 var(--serif);letter-spacing:-.02em;display:flex;align-items:baseline;gap:.12em}
+.big small{font:500 1rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-left:.3em}
+.era{display:inline-block;overflow:hidden;height:1em;font:500 1rem/1 var(--sans);letter-spacing:.1em;margin-left:.3em;align-self:flex-end}
+.era span{display:block;animation:rise .6s var(--glide) both}
+.g-hint{position:absolute;left:2rem;bottom:2.2rem;color:var(--mute);line-height:1.8}
+.g-pos{position:absolute;right:2rem;bottom:2.2rem;display:flex;gap:.5rem}
+.g-pos button{width:2.6rem;height:2.6rem;border:1px solid var(--ink);border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center;font-size:1.1rem}
+.g-pos button:hover{background:var(--ink);color:var(--bg)}
+
+/* ---------- detail ---------- */
+#detail{position:relative;z-index:2;opacity:0;transition:opacity .35s}
+#detail.on{opacity:1}
+.d-head{padding:8.4rem 2rem 0;text-align:center}
+.d-head .label,.d-next .label{color:var(--mute)}
+.d-next>.label{line-height:1.1rem;margin:0}
+.d-title{font:400 9.2rem/.86 var(--serif);text-transform:uppercase;letter-spacing:-.035em;margin:.9rem auto 1.4rem;max-width:15ch;text-wrap:balance}
+.d-credit{margin:0;color:var(--mute);font-size:1.25rem}
+.d-plate{position:relative;height:min(74vh,62rem);margin:3rem 2rem 0;display:grid;place-items:center}
+.cross{position:absolute;font:300 2.2rem/1 var(--sans);width:1em;text-align:center}
+.cross.a{left:0;top:0}.cross.b{right:0;top:0}.cross.c{left:0;bottom:0}.cross.d{right:0;bottom:0}
+.anchor{height:100%;aspect-ratio:1;max-width:100%;cursor:grab;touch-action:pan-y;border-radius:50%}
+.anchor:active{cursor:grabbing}
+.plate-cap{text-align:center;margin:1.6rem auto 0;max-width:46ch;padding:0 2rem}
+.plate-cap .label{display:block;color:var(--acc);margin-bottom:.4rem}
+.d-rows{margin:4.4rem 2rem 0}
+.d-rows>div{display:grid;grid-template-columns:1fr 2fr;padding:1.1rem 0}
+.d-rows dd{text-align:left;font:400 2.3rem/1.05 var(--serif);text-transform:uppercase;letter-spacing:-.015em}
+.d-ctas{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin:3.6rem 2rem 9rem}
+.cta{display:block;text-align:center;text-decoration:none;border:0;border-top:3px double var(--ink);border-bottom:3px double var(--ink);background:none;padding:1.5rem 1rem;cursor:pointer;font:600 .85rem/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;transition:background .25s,color .25s}
+.cta:hover{background:var(--ink);color:var(--bg)}
+.d-macro{position:relative;height:110vh;background:var(--ink);color:var(--bg);overflow:hidden}
+.macro-img{position:absolute;inset:-8%;background-size:cover;background-position:50% 50%;opacity:.62;transform:translateY(var(--py,0)) scale(1.18);filter:contrast(1.08)}
+.d-macro::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 50%,transparent 30%,rgba(25,22,18,.7))}
+.macro-lines{position:absolute;inset:14vh 2rem;display:grid;grid-template-rows:repeat(5,1fr);z-index:1}
+.macro-lines>div{position:relative;border-bottom:1px solid rgba(232,231,227,.4)}
+.word{position:absolute;bottom:.06em;font:400 8.4rem/1 var(--serif);text-transform:uppercase;letter-spacing:-.03em;white-space:nowrap}
+.macro-cap{position:absolute;left:2rem;bottom:2rem;z-index:1;color:rgba(232,231,227,.7)}
+.d-story{display:grid;grid-template-columns:1fr 1fr;gap:4rem;padding:9rem 2rem 10rem;align-items:start}
+.lead-p{margin:0;font:400 3.3rem/1.08 var(--serif);letter-spacing:-.02em;text-wrap:pretty}
+.story-r p{margin:0 0 1.2rem;max-width:52ch;font-size:1.3rem;line-height:1.6}
+.sides{margin-top:3rem}
+.sides>div{display:grid;grid-template-columns:9rem 1fr;gap:1rem}
+.sides dd{text-align:left}
+.d-next{position:relative;min-height:100vh;padding:6rem 2rem 0;overflow:hidden;text-align:center;
+  background:repeating-linear-gradient(to bottom,transparent 0 calc(9rem - 1px),var(--rule) calc(9rem - 1px) 9rem);background-position:0 8.45rem;border-top:1px solid var(--rule)}
+.next-title{display:block;margin:3rem auto 0;font:400 9rem/9rem var(--serif);text-transform:uppercase;letter-spacing:-.035em;text-decoration:none;max-width:15ch;text-wrap:balance}
+.next-title:hover{color:var(--acc)}
+.d-next .d-credit{margin-top:.8rem}
+.next-anchor{position:absolute;left:50%;bottom:0;height:auto;width:min(64vh,74vw);transform:translate(-50%,calc(46% - var(--push,0) * 34%));cursor:pointer}
+.push{position:absolute;left:2rem;right:2rem;bottom:2rem;display:flex;justify-content:space-between;align-items:center;gap:2rem;color:var(--mute);z-index:4}
+.bar{flex:0 0 12rem;height:1px;background:var(--rule);position:relative}
+.bar i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(var(--push,0))}
+
+@media (max-width:991px){
+  .nav{padding:1.3rem 1.25rem}
+  .g-info{top:5.2rem;left:1.25rem;right:1.25rem;width:auto}
+  .g-title{font-size:3.8rem}
+  .g-sub{margin-bottom:.8rem}
+  .g-info .rows{display:none}
+  .g-counters{bottom:1.6rem;gap:1.8rem;left:1.25rem;transform:none}
+  .big{font-size:2.8rem}
+  .g-hint{display:none}
+  .g-pos{right:1.25rem;bottom:7.4rem}
+  .d-head{padding-top:6.4rem}
+  .d-title{font-size:4.8rem}
+  .d-plate{height:min(56vh,92vw);margin:2rem 1.25rem 0}
+  .d-rows{margin:3rem 1.25rem 0}
+  .d-rows>div{grid-template-columns:1fr 1.6fr}
+  .d-rows dd{font-size:1.6rem}
+  .d-ctas{grid-template-columns:1fr;gap:1rem;margin:2.4rem 1.25rem 6rem}
+  .d-macro{height:80vh}
+  .word{font-size:4.2rem}
+  .macro-lines{inset:12vh 1.25rem}
+  .d-story{grid-template-columns:1fr;gap:2.4rem;padding:6rem 1.25rem}
+  .lead-p{font-size:2.4rem}
+  .sides>div{grid-template-columns:7rem 1fr}
+  .d-next{padding:4rem 1.25rem 0;background-size:auto;background-image:repeating-linear-gradient(to bottom,transparent 0 calc(5rem - 1px),var(--rule) calc(5rem - 1px) 5rem);background-position:0 9.2rem}
+  .next-title{font-size:4.8rem;line-height:5rem;margin-top:2rem}
+  .push{left:1.25rem;right:1.25rem}
+  .bar{flex-basis:6rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .grain{animation:none}
+  .t-in,.era span{animation-duration:.01s}
+}
+</style>
+</head>
+<body class="is-gallery is-intro">
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<div id="loader" aria-hidden="true"></div>
+
+<nav class="nav" id="nav" aria-label="Main">
+  <a class="logo" href="#/">Numisma</a>
+  <div class="nav-r">
+    <div class="nav-items">
+      <span class="mask"><a class="roll label" style="--i:0" href="#/">Cabinet</a></span>
+      <span class="mask"><button class="roll label" style="--i:1" id="idxBtn" aria-expanded="false" aria-controls="index">Index <span id="idxCount"></span></button></span>
+    </div>
+    <div class="status label" aria-live="polite"><span class="mask"><span class="roll"><span class="spin" aria-hidden="true"></span><span id="statusWord">Striking</span></span></span></div>
+  </div>
+</nav>
+<div class="index" id="index"><ol id="idxList"></ol></div>
+
+<p class="intro-hint label" id="introHint" role="status"><span class="open">Opening the cabinet</span><span class="sub">Scroll to spin the coin</span><span class="track" aria-hidden="true"></span></p>
+<main id="gallery" aria-label="Coin cabinet">
+  <div class="g-info">
+    <p class="label" id="gIndex">Coin 01 of 07</p>
+    <h1 class="g-title"><a id="gTitle" href="#/"></a></h1>
+    <p class="g-sub" id="gSub"></p>
+    <dl class="rows">
+      <div><dt>Struck by</dt><dd id="gBy"></dd></div>
+      <div><dt>Date</dt><dd id="gDate"></dd></div>
+      <div><dt>Metal</dt><dd id="gMetal"></dd></div>
+    </dl>
+  </div>
+  <div class="g-counters" aria-hidden="true">
+    <div class="ctr"><span class="label">Year</span><span class="big"><span id="cYear"></span><span class="era" id="cEra"></span></span></div>
+    <div class="ctr"><span class="label">Weight</span><span class="big"><span id="cW"></span><small>g</small></span></div>
+    <div class="ctr"><span class="label">Diameter</span><span class="big"><span id="cD"></span><small>mm</small></span></div>
+  </div>
+  <p class="g-hint label">Scroll or drag to browse<br>Drag the centre coin to turn it over<br>Click it to read its history</p>
+  <div class="g-pos"><button id="prevBtn" aria-label="Previous coin">←</button><button id="nextBtn" aria-label="Next coin">→</button></div>
+</main>
+
+<article id="detail" hidden></article>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
