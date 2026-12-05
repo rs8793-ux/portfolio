@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perigee: a fictional orbit-tracking desk</title>
+<meta name="description" content="Satellites, spent rocket parts and debris drift through the dark. Lock the tracker on one to read its orbit live. All objects are fictional.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2216%22 rx=%2214%22 ry=%228%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%224%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root{
+  --void:#000;
+  --hull:#ecece7;
+  --dim:rgba(236,236,231,.58);
+  --faint:rgba(236,236,231,.26);
+  --acc:#ecece7;
+  --pad:clamp(16px,2.1vw,34px);
+  --wide:'Archivo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--void);color:var(--hull);overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--wide);font-stretch:88%;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+@media (pointer:fine){#gl{cursor:none}}
+button{font:inherit;color:inherit;background:none;border:0;padding:0}
+a{color:inherit}
+:focus-visible{outline:1.5px solid var(--hull);outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#gl{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+#ov{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;overflow:visible;mix-blend-mode:difference}
+#ov *{vector-effect:non-scaling-stroke}
+#burst{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;overflow:visible}
+#burst text{font-family:var(--wide);fill:#ecece7;paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round}
+#burst .bt{font-stretch:120%;font-weight:850;font-size:26px}
+#burst .br{font-stretch:78%;font-size:12px;fill:rgba(236,236,231,.8)}
+#burst .bl{font-stretch:75%;font-weight:600;font-size:12px}
+#burstBoxes{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#burstBoxes .bx{position:absolute;left:0;top:0;transform-origin:50% 50%;border:1px solid rgba(236,236,231,.9);background:rgba(0,0,0,.62);will-change:transform,opacity}
+#burstBoxes .bx::before,#burstBoxes .bx::after{content:'';position:absolute;width:5px;height:5px;background:#ecece7}
+#burstBoxes .bx::before{left:-3px;top:-3px}
+#burstBoxes .bx::after{right:-3px;bottom:-3px}
+#burstBoxes canvas{display:block;width:100%;height:100%}
+@media (pointer:coarse){#burst,#burstBoxes{display:none}}
+
+/* corners */
+.corner{position:fixed;z-index:5;pointer-events:none;mix-blend-mode:difference}
+.corner > *{pointer-events:auto}
+.tl{top:var(--pad);left:var(--pad)}
+.tr{top:var(--pad);right:var(--pad);text-align:right}
+.bl{bottom:var(--pad);left:var(--pad);max-width:min(44ch,calc(100vw - 2*var(--pad)))}
+.br{bottom:var(--pad);right:var(--pad);display:flex;gap:22px}
+.mark{display:block;font-stretch:125%;font-weight:850;font-size:clamp(24px,2.3vw,38px);line-height:.9;letter-spacing:-.015em;text-decoration:none}
+.mark span{display:block;font-weight:400;font-stretch:80%;font-size:13px;letter-spacing:0;color:var(--dim);margin-top:8px}
+.tr p{margin:0;font-stretch:75%;font-size:13px;color:var(--dim)}
+.tr #clock{display:block;color:var(--hull);font-size:15px;font-stretch:80%;font-weight:600}
+.bl p{margin:0 0 6px;font-size:14px}
+.bl .fine{font-size:12px;color:var(--dim)}
+.br button{font-stretch:80%;font-weight:600;font-size:14px;padding:6px 0;border-bottom:1px solid var(--faint)}
+.br button:hover,.br button[aria-expanded="true"]{border-bottom-color:var(--hull)}
+
+/* reticle readout */
+#retTxt{position:fixed;left:0;top:0;z-index:4;pointer-events:none;font-stretch:72%;font-size:12px;line-height:1.3;white-space:nowrap;color:var(--hull);mix-blend-mode:difference;will-change:transform}
+#retTxt b{display:block;font-stretch:110%;font-weight:800;font-size:14px}
+#retTxt i{font-style:normal;opacity:.7}
+@media (pointer:coarse){#retTxt,#ret{display:none}}
+
+/* lock panel */
+#lock{position:fixed;z-index:6;left:56vw;top:50%;transform:translateY(-50%);width:min(540px,38vw);max-height:calc(100dvh - 150px);overflow:auto;scrollbar-width:none;text-shadow:0 0 10px #000,0 0 3px #000}
+#lock[hidden]{display:none}
+#lock .close{display:block;margin:0 0 14px auto;font-stretch:80%;font-weight:600;font-size:14px;border-bottom:1px solid var(--faint);padding:4px 0}
+#lock .close:hover{border-bottom-color:var(--hull)}
+#lockName{margin:0;font-stretch:125%;font-weight:880;font-size:clamp(38px,4.6vw,84px);line-height:.88;letter-spacing:-.025em;text-wrap:balance}
+#lock .role{margin:12px 0 2px;font-size:15px}
+#lock .cat{margin:0 0 22px;color:var(--dim);font-size:13px}
+#lock .cat span{color:var(--acc)}
+.tele{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:0 0 24px}
+.tele div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid rgba(236,236,231,.14);font-stretch:75%}
+.tele dt{color:var(--dim)}
+.tele dd{margin:0;font-weight:600;text-align:right}
+.frames{display:flex;gap:14px;margin:0 0 22px;align-items:flex-start}
+.frames figure{margin:0;flex:1 1 0;min-width:0;max-width:112px}
+.frames figure:nth-child(2){margin-top:18px}
+.frames figure:nth-child(3){margin-top:6px}
+.frames figure:nth-child(4){margin-top:26px}
+.frames canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+.frames figcaption{font-stretch:70%;font-size:11px;line-height:1.25;margin-top:5px;color:var(--dim)}
+.frames figcaption b{color:var(--hull);font-weight:600}
+.inert{margin:0 0 22px;color:var(--dim);font-size:13px;max-width:44ch}
+.track{margin:0;max-width:400px}
+body.locked::before{content:'';position:fixed;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.8) 58%)}
+.track svg{display:block;width:100%;height:auto;overflow:visible}
+.track figcaption{font-stretch:75%;font-size:12px;color:var(--dim);margin-top:6px}
+
+/* catalogue */
+#cat{position:fixed;z-index:8;top:0;right:0;bottom:0;width:min(420px,100vw);padding:calc(var(--pad) + 52px) var(--pad) calc(var(--pad) + 52px);background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.86) 22%);overflow:auto;text-align:right}
+#cat[hidden]{display:none}
+#cat h2{margin:0 0 14px;font-stretch:80%;font-weight:500;font-size:13px;color:var(--dim)}
+#cat ol{list-style:none;margin:0;padding:0}
+#cat li + li{margin-top:2px}
+#cat button{display:block;width:100%;text-align:right;padding:6px 0}
+#cat button b{display:block;font-stretch:118%;font-weight:800;font-size:19px;line-height:1.05}
+#cat button span{font-stretch:75%;font-size:12px;color:var(--dim)}
+#cat button:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#cat .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:8px;vertical-align:1px}
+
+@media (max-width:760px){
+  .bl{bottom:calc(var(--pad) + 40px)}
+  .bl p{font-size:13px}
+  .bl .fine{display:none}
+  .br{left:var(--pad);justify-content:space-between}
+  .tr p{display:none}
+  #lock{left:var(--pad);right:var(--pad);top:auto;bottom:var(--pad);transform:none;width:auto;max-height:60dvh;overflow:auto;padding-top:28px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78) 64px)}
+  #lockName{font-size:clamp(30px,10vw,46px)}
+  #lock .role{font-size:14px;margin-top:8px}
+  #lock .cat{margin-bottom:12px}
+  .tele{gap:0 16px;margin-bottom:14px;font-size:13px}
+  .frames{gap:8px;margin-bottom:14px}
+  body.locked .bl,body.locked .br{display:none}
+  body.locked::before{background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.85) 55%)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<svg id="ov" aria-hidden="true">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="rgba(236,236,231,.42)"/></pattern>
+    <pattern id="mapdots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".8" fill="rgba(236,236,231,.32)"/></pattern>
+  </defs>
+  <g id="rings"></g>
+  <line id="lead" stroke="#ecece7" stroke-width="1" opacity="0"/>
+  <circle id="leadDot" r="3" fill="#ecece7" opacity="0"/>
+  <g id="ret" opacity="0">
+    <circle r="15" fill="none" stroke="#ecece7" stroke-width="1"/>
+    <g id="retTicks" stroke="#ecece7" stroke-width="1.2">
+      <line x1="0" y1="-24" x2="0" y2="-19"/><line x1="0" y1="19" x2="0" y2="24"/>
+      <line x1="-24" y1="0" x2="-19" y2="0"/><line x1="19" y1="0" x2="24" y2="0"/>
+    </g>
+    <circle r="1.6" fill="#ecece7"/>
+  </g>
+</svg>
+<div id="burstBoxes" aria-hidden="true"></div>
+<svg id="burst" aria-hidden="true"></svg>
+<div id="retTxt"></div>
+
+<header class="corner tl">
+  <a class="mark" href="./">Perigee<span>A fictional orbit-tracking desk</span></a>
+</header>
+<div class="corner tr">
+  <time id="clock"></time>
+  <p id="stationLine"></p>
+</div>
+<div class="corner bl">
+  <p>Scroll to fly into a packed field of satellites, spent rocket parts and debris. Point at one to range it from our ground station; select it to lock the tracker on its orbit.</p>
+  <p class="fine">Every object, name and orbit here is fictional, and the Earth imagery is synthetic. The maths is real: positions are solved from Kepler's equation, live.</p>
+</div>
+<nav class="corner br" aria-label="Tracker controls">
+  <button id="catBtn" aria-expanded="false" aria-controls="cat">Catalogue</button>
+  <button id="warpBtn" aria-label="Simulation speed">Real time</button>
+</nav>
+
+<section id="lock" role="dialog" aria-labelledby="lockName" hidden>
+  <button class="close" id="closeBtn">Release lock</button>
+  <h2 id="lockName"></h2>
+  <p class="role" id="lockRole"></p>
+  <p class="cat" id="lockCat"></p>
+  <dl class="tele" id="tele"></dl>
+  <div id="lockMedia"></div>
+  <figure class="track">
+    <svg id="trackSvg" viewBox="0 0 360 180" role="img" aria-label="Ground track for the next orbit"></svg>
+    <figcaption id="trackCap"></figcaption>
+  </figure>
+</section>
+
+<aside id="cat" aria-label="Catalogue of tracked objects" hidden>
+  <h2 id="catHead"></h2>
+  <ol id="catList"></ol>
+</aside>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
