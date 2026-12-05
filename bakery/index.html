@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sourwell: a fictional handmade bakery</title>
+<meta name="description" content="A lump of dough kneads itself into a loaf. Pull it, order through the baker's chat, and let the baker's hand walk you through the menu. The bakery, bakes and prices are fictional.">
+<meta name="theme-color" content="#d3ae86">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='18' rx='14' ry='9' fill='%23a65b26'/%3E%3Cpath d='M7 16 Q16 11 25 17' stroke='%23f0d9b0' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bench:#d3ae86;      /* floured proving cloth */
+  --bench-lo:#c79d73;
+  --ink:#2a1c13;
+  --ink-soft:rgba(42,28,19,.72);
+  --ink-faint:rgba(42,28,19,.42);
+  --dough:#f1e2c8;
+  --crust:#9c5626;
+  --oven:#2f2119;       /* espresso cards */
+  --oven-hi:#3c2b21;
+  --cream:#f6ecdc;
+  --cream-dim:rgba(246,236,220,.66);
+  --serif:'Young Serif',Georgia,serif;
+  --sans:'Hanken Grotesk',system-ui,sans-serif;
+  --rail:clamp(196px,16vw,236px);
+  --pad:clamp(18px,2.6vw,40px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bench);color:var(--ink);font:500 15px/1.42 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* soft cloth texture and a warm pool of light where the dough sits */
+.cloth{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60% 55% at 50% 62%,rgba(255,236,206,.42),transparent 70%),
+    radial-gradient(120% 90% at 50% 120%,rgba(120,70,30,.18),transparent 60%);}
+.cloth::after{content:"";position:absolute;inset:0;opacity:.28;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.oven{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;
+  background:radial-gradient(42% 46% at 50% 64%,rgba(255,150,60,.75),rgba(200,80,20,.25) 55%,transparent 75%);mix-blend-mode:soft-light}
+
+/* ---------- intro (left) ---------- */
+.intro{position:fixed;z-index:5;left:var(--pad);top:50%;transform:translateY(-58%);width:min(330px,30vw)}
+h1{font:400 clamp(28px,2.6vw,40px)/1.06 var(--serif);margin:0 0 16px;letter-spacing:-.01em}
+h1 .hello{display:block}
+.cycle{display:block;text-align:left;font:400 1em/1.06 var(--serif);min-height:2.15em;position:relative}
+.cycle .w{display:inline-block;color:var(--crust);filter:url(#knead);transform-origin:50% 90%;padding:.04em .02em .1em}
+.cycle .w.squash{transform:scale(1.08,.72)}
+.cycle .w.stretch{transform:scale(.95,1.1)}
+.cycle .hint{position:absolute;left:0;bottom:-1.2em;font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);opacity:0;transition:opacity .2s}
+.cycle:hover .hint,.cycle:focus-visible .hint{opacity:1}
+.lede{font:600 clamp(15px,1.15vw,17px)/1.38 var(--sans);margin:0 0 22px;max-width:30ch}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.lump{position:relative;display:inline-flex;align-items:center;gap:8px;padding:13px 22px 14px;border-radius:30px 26px 28px 24px / 26px 30px 24px 28px;
+  background:var(--oven);color:var(--cream);font-weight:700;font-size:15px;isolation:isolate}
+.lump::before{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;filter:url(#knead);z-index:-1}
+.lump{background:transparent}
+.lump::before{background:var(--oven)}
+.lump.light::before{background:var(--dough)}
+.lump.light{color:var(--ink)}
+.lump:hover::before{transform:scale(1.04,.96)}
+.lump:active::before{transform:scale(1.07,.9)}
+.lump::before{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.scrawl{position:relative;font-weight:700;padding:4px 0;text-decoration:none}
+.scrawl svg{position:absolute;left:0;bottom:-4px;width:100%;height:9px;overflow:visible}
+.scrawl path{fill:none;stroke:var(--crust);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:140;stroke-dashoffset:0;transition:stroke-dashoffset .5s}
+.scrawl:hover path{stroke-dashoffset:140;animation:redraw .55s .1s forwards}
+@keyframes redraw{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+.small-links{display:flex;gap:18px;margin-top:22px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.small-links button{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--ink-faint)}
+.small-links button:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.fine{position:fixed;z-index:5;left:var(--pad);bottom:18px;max-width:300px;margin:0;font-size:11.5px;line-height:1.4;color:var(--ink-faint)}
+.fine a{color:var(--ink-soft)}
+
+/* ---------- the dough ---------- */
+.stage{position:fixed;z-index:2;left:50%;bottom:0;width:var(--sw);height:var(--sh);transform:translateX(calc(-50% - var(--rail) / 2 + var(--pad) * 0))}
+:root{--sh:min(84vh,820px);--sw:min(calc(var(--sh) * 1.1),calc(100vw - var(--rail) - 2 * var(--pad) - 280px))}
+#dough{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#dough.grabbing{cursor:grabbing}
+#dough.idle{cursor:default}
+.ring{position:absolute;left:var(--rx);top:var(--ry);width:var(--rd);height:var(--rd);margin:calc(var(--rd) / -2) 0 0 calc(var(--rd) / -2);pointer-events:none;opacity:0;transition:opacity 1.2s}
+.ring.on{opacity:1}
+.ring svg{width:100%;height:100%;animation:spin 80s linear infinite;overflow:visible}
+.ring text{font:700 12.5px/1 var(--sans);letter-spacing:.22em;fill:var(--ink);opacity:.62;text-transform:uppercase}
+@keyframes spin{to{transform:rotate(360deg)}}
+.marks{position:absolute;left:var(--mx);top:var(--my);display:grid;gap:7px;pointer-events:none;opacity:0;transition:opacity 1s}
+.marks.on{opacity:.7}
+.marks i{display:block;width:22px;height:2px;border-radius:2px;background:var(--ink)}
+.marks i:nth-child(2n){width:14px}
+
+/* ---------- the baker's hand ---------- */
+.hand{position:fixed;left:0;top:0;z-index:30;width:200px;height:270px;pointer-events:none;transform-origin:118px 16px;opacity:0;will-change:transform}
+.hand.on{opacity:1}
+.hand svg{display:block;overflow:visible;filter:drop-shadow(10px 18px 14px rgba(70,35,10,.32))}
+.hand .crease path{fill:none;stroke:rgba(120,60,30,.28);stroke-width:2;stroke-linecap:round}
+.hand[data-pose=press] .crease,.hand[data-pose=pinch] .crease{opacity:.5}
+.hand .skin{fill:#e6b48a;stroke:#e6b48a;stroke-linecap:round;stroke-linejoin:round}
+.hand .sleeve{fill:#efe4d0;stroke:none}
+.hand .cuff{fill:#f7efe2;stroke:none}
+.hand .palm{stroke:none}
+.hand .fingers path,.hand .thumb{fill:none}
+.hand .flour circle{fill:#fff8ec;opacity:.65}
+.hand-say{position:fixed;z-index:31;left:0;top:0;padding:8px 13px 9px;border-radius:16px 18px 16px 14px;background:var(--cream);color:var(--ink);font:700 13px/1.2 var(--sans);white-space:nowrap;pointer-events:none;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 20px -8px rgba(60,30,10,.45);opacity:0;transform:translate(0,-50%) scale(.6);transition:opacity .15s,transform .3s cubic-bezier(.3,1.7,.5,1)}
+.hand-say.on{opacity:1;transform:translate(0,-50%) scale(1)}
+.hand-say[data-side=left]{transform:translate(-100%,-50%) scale(.6)}
+.hand-say[data-side=left].on{transform:translate(-100%,-50%) scale(1)}
+.hand-say[data-side=above]{transform:translate(-50%,-100%) scale(.6)}
+.hand-say[data-side=above].on{transform:translate(-50%,-100%) scale(1)}
+
+/* ---------- today's bakes (right rail) ---------- */
+.rail{position:fixed;z-index:6;top:18px;right:var(--pad);bottom:18px;width:var(--rail);display:flex;flex-direction:column}
+.rail-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 10.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin:0 2px 6px}
+.rail-head span{font-weight:600;letter-spacing:.04em;text-transform:none;color:var(--ink-soft)}
+.rail-bar{height:2px;background:rgba(42,28,19,.16);border-radius:2px;margin:0 2px 10px;overflow:hidden}
+.rail-bar i{display:block;height:100%;width:14%;background:var(--ink);border-radius:2px;transition:transform .3s}
+.cards{flex:1;overflow-y:auto;scroll-snap-type:y proximity;scrollbar-width:none;display:flex;flex-direction:column;gap:12px;padding:2px;mask-image:linear-gradient(#000 88%,transparent)}
+.cards::-webkit-scrollbar{display:none}
+.card{flex:none;scroll-snap-align:start;text-align:left;display:block;width:100%;background:var(--oven);color:var(--cream);border-radius:16px 14px 18px 15px;padding:12px 12px 13px;position:relative;
+  box-shadow:0 1px 0 rgba(255,240,220,.08) inset,0 10px 22px -14px rgba(40,20,5,.7);transition:transform .25s cubic-bezier(.3,1.5,.5,1),background .2s}
+.card:hover{transform:translateY(-3px) rotate(-.6deg);background:var(--oven-hi)}
+.card.lit{transform:translateX(-6px) rotate(-1deg);background:var(--oven-hi);box-shadow:0 0 0 2px var(--dough),0 14px 26px -12px rgba(40,20,5,.8)}
+.card .meta{display:flex;gap:8px;align-items:center;font:700 10.5px/1.2 var(--sans);color:var(--cream-dim)}
+.card .no{display:grid;place-items:center;width:24px;height:24px;border-radius:50% 45% 52% 47%;background:var(--dough);color:var(--oven);font:800 10px/1 var(--sans)}
+.card .meta b{color:#f0b77d;font-weight:700;display:block}
+.card h3{font:400 17px/1.12 var(--serif);margin:9px 0 8px}
+.card .pic{display:block;aspect-ratio:4/3;border-radius:10px 12px 10px 11px;background:radial-gradient(80% 70% at 50% 60%,#ecd6b4,#d9b78f);overflow:hidden}
+.card .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.card .pic:empty::after{content:"";display:block;height:100%;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.25),transparent 70%);background-size:200% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:-100% 0}}
+.card .foot{display:flex;justify-content:space-between;gap:6px;margin-top:9px;font-size:12px;color:var(--cream-dim)}
+.card .foot strong{color:var(--cream);font-weight:700}
+
+/* ---------- order chat ---------- */
+.ask{position:fixed;z-index:20;left:calc(50% - var(--rail) / 2);bottom:18px;transform:translateX(-50%);width:min(460px,calc(100vw - 2 * var(--pad)));display:flex;gap:8px;align-items:center}
+.field{flex:1;display:flex;align-items:center;position:relative;height:48px;border-radius:26px 24px 25px 23px;background:var(--dough);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.7),inset 0 -3px 6px rgba(150,100,50,.25),0 8px 20px -10px rgba(60,30,10,.5)}
+.field input{flex:1;min-width:0;height:100%;border:0;background:none;padding:0 6px 0 20px;font-weight:600;font-size:15px;outline:none}
+.field input::placeholder{color:rgba(42,28,19,.48)}
+.field .more{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;margin-right:4px}
+.field .more svg{transition:transform .25s}
+.ask.open .field .more svg{transform:rotate(180deg)}
+.send{height:48px;padding:0 22px}
+.basket{position:absolute;left:calc(100% + 10px);bottom:6px;display:none;align-items:center;gap:6px;white-space:nowrap;font:700 12.5px/1 var(--sans);padding:9px 12px 10px;border-radius:18px 16px 18px 15px;background:var(--cream);box-shadow:0 8px 18px -10px rgba(60,30,10,.5)}
+.basket.on{display:flex}
+.basket i{font-style:normal;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--oven);color:var(--cream);font-size:11px}
+.basket.bump{animation:bump .4s steps(4)}
+@keyframes bump{50%{transform:scale(1.15,.88)}}
+
+.quick{position:fixed;z-index:19;left:calc(50% - var(--rail) / 2);bottom:78px;transform:translateX(-50%);width:min(520px,calc(100vw - 2 * var(--pad)));display:flex;flex-wrap:wrap;justify-content:center;gap:10px 10px;transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.quick[hidden]{display:flex;opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+.quick button{position:relative;padding:10px 16px 11px;font-weight:700;font-size:14px;isolation:isolate;color:var(--ink)}
+.quick button::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--dough);filter:url(#knead);border-radius:var(--br,22px 18px 24px 17px / 20px 24px 18px 22px);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.quick button:nth-child(2)::before{--br:18px 24px 17px 22px / 24px 18px 22px 20px}
+.quick button:nth-child(3)::before{--br:24px 17px 22px 19px / 18px 22px 24px 18px}
+.quick button:hover::before{transform:scale(1.05,.94)}
+
+.chat{position:fixed;z-index:18;left:calc(50% - var(--rail) / 2);bottom:80px;transform:translateX(-50%);width:min(470px,calc(100vw - 2 * var(--pad)));max-height:min(62vh,560px);display:flex;flex-direction:column;pointer-events:none;opacity:0;transition:opacity .25s}
+.chat.on{opacity:1;pointer-events:auto}
+.chat-head{align-self:center;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-radius:20px;background:rgba(47,33,25,.9);color:var(--cream);font:700 12.5px/1 var(--sans);margin-bottom:10px;box-shadow:0 8px 18px -10px rgba(40,20,5,.6)}
+.chat-head .dot{width:8px;height:8px;border-radius:50%;background:#e88a4a;box-shadow:0 0 0 3px rgba(232,138,74,.25)}
+.chat-head button{padding:6px 10px;border-radius:14px;background:var(--cream);color:var(--ink);font-size:12px}
+.log{overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 4px 6px;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 22px)}
+.log::-webkit-scrollbar{display:none}
+.msg{max-width:86%;font-size:15px;line-height:1.38;position:relative}
+.msg.you{align-self:flex-end;padding:11px 17px 12px;font-weight:700;color:var(--ink);isolation:isolate}
+.msg.you::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--dough);filter:url(#knead);border-radius:22px 20px 8px 22px / 22px 22px 10px 20px}
+.msg.baker{align-self:flex-start;padding:13px 16px 14px;color:var(--cream);background:rgba(47,33,25,.9);border-radius:20px 22px 20px 8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 10px 24px -14px rgba(40,20,5,.8)}
+.msg.baker p{margin:0}
+.msg.baker p+p{margin-top:7px}
+.msg.baker .fic{color:var(--cream-dim);font-size:13px}
+.msg.typing{display:flex;gap:5px;padding:15px 16px}
+.msg.typing i{width:8px;height:8px;border-radius:50%;background:var(--dough);animation:blob .9s steps(3) infinite}
+.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blob{50%{transform:translateY(-4px) scale(1.1,.85)}}
+.receipt{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--cream);color:var(--ink);font-size:13px;font-weight:600;
+  -webkit-mask:radial-gradient(circle 4px at 50% 100%,transparent 98%,#000) 0 0/12px 100% repeat-x}
+.receipt div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.receipt .tot{border-top:1.5px dashed rgba(42,28,19,.35);margin-top:5px;padding-top:6px;font-weight:800}
+.replies{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.replies button{font-weight:700;font-size:13px;padding:7px 12px 8px;border-radius:15px 17px 14px 16px;background:var(--dough);color:var(--ink);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.replies button:hover{transform:scale(1.05,.95)}
+
+/* ---------- a bake, opened ---------- */
+.sheet{position:fixed;z-index:40;inset:0;display:grid;grid-template-columns:1fr min(760px,100%);pointer-events:none}
+.sheet .veil{background:rgba(42,28,19,.35);opacity:0;transition:opacity .35s}
+.sheet .paper{min-width:0;background:var(--cream);overflow-y:auto;transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.9,.25,1);padding:clamp(20px,3.2vw,48px);box-shadow:-20px 0 50px -30px rgba(40,20,5,.7)}
+.sheet.on{pointer-events:auto}
+.sheet.on .veil{opacity:1}
+.sheet.on .paper{transform:none}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.sheet .tag{font:800 11px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.sheet h2{font:400 clamp(34px,4.4vw,58px)/1 var(--serif);margin:0 0 14px;letter-spacing:-.01em}
+.sheet .lead{font-size:clamp(16px,1.4vw,19px);font-weight:600;max-width:46ch;margin:0 0 24px}
+.sheet .hero{aspect-ratio:4/3;border-radius:22px 26px 20px 24px;background:radial-gradient(80% 70% at 50% 62%,#f2dfc0,#d6b189);overflow:hidden;margin-bottom:26px}
+.sheet .hero img{width:100%;height:100%;object-fit:cover;display:block}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 30px;border-top:1.5px solid var(--ink)}
+.specs div{padding:12px 12px 0 0}
+.specs dt{font:800 10.5px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px}
+.specs dd{margin:0;font-weight:700;font-size:14px}
+.sheet h4{font:400 22px/1.1 var(--serif);margin:0 0 14px}
+.steps{list-style:none;margin:0 0 30px;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(42,28,19,.14);font-weight:600}
+.steps li::before{content:counter(s,decimal-leading-zero);font:400 15px/1 var(--serif);color:var(--crust)}
+.buy{display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--cream);padding:16px 0 22px;box-shadow:0 -18px 18px -6px var(--cream);z-index:2}
+.buy .price{font:400 32px/1 var(--serif)}
+.sheet .fic{font-size:12.5px;color:var(--ink-soft);margin:0 0 8px}
+.sheet .paper{padding-bottom:0}
+.x{width:44px;height:44px;display:grid;place-items:center;border-radius:50% 46% 52% 48%;background:var(--oven);color:var(--cream)}
+
+/* ---------- small screens: one column, page scrolls ---------- */
+@media (max-width:860px){
+  :root{--rail:0px;--pad:18px}
+  body{overflow-x:hidden;overflow-y:auto;height:auto;min-height:100%}
+  html{height:auto}
+  .intro{position:relative;left:auto;top:auto;transform:none;width:auto;padding:22px var(--pad) 0;z-index:5}
+  h1{font-size:30px}
+  .cycle{min-height:1.1em}
+  .lede{font-size:15px;margin-bottom:16px}
+  .small-links{margin-top:16px}
+  .stage{position:relative;left:auto;transform:none;width:100%;height:min(96vw,420px);margin-top:-4px}
+  .rail{position:relative;inset:auto;width:auto;padding:0 0 0 var(--pad);margin:6px 0 0}
+  .rail-head,.rail-bar{margin-right:var(--pad)}
+  .cards{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:4px var(--pad) 8px 2px;mask-image:none}
+  .card{width:200px;scroll-snap-align:start}
+  .fine{position:relative;left:auto;bottom:auto;max-width:none;padding:22px var(--pad) 120px}
+  .ask{left:50%;bottom:calc(12px + env(safe-area-inset-bottom))}
+  .quick{left:50%;bottom:calc(72px + env(safe-area-inset-bottom));gap:8px}
+  .quick button{font-size:13px;padding:9px 13px 10px}
+  .chat{left:50%;bottom:calc(72px + env(safe-area-inset-bottom));max-height:min(64dvh,560px);width:calc(100vw - 24px)}
+  .chat.on ~ .quick{opacity:0}
+  .basket{right:auto;left:0;bottom:calc(100% + 8px)}
+  body.chatting .basket{display:none}
+  .sheet{grid-template-columns:0 minmax(0,1fr)}
+  html{overflow-x:hidden}
+  .specs{grid-template-columns:repeat(2,1fr)}
+  .marks{display:none}
+}
+body.chatting .quick{opacity:0;pointer-events:none}
+@media (max-width:860px){body.chatting::after{content:"";position:fixed;inset:0;z-index:17;background:rgba(211,174,134,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .ring svg{animation:none}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
+</head>
+<body>
+<!-- the clay/dough light: displaced edges, soft emboss, warm highlight, fine grain -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="knead" x="-20%" y="-25%" width="140%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7" result="wob"/>
+      <feDisplacementMap in="SourceGraphic" in2="wob" scale="4" xChannelSelector="R" yChannelSelector="B" result="form"/>
+      <feGaussianBlur in="form" stdDeviation="3.2" result="height"/>
+      <feDiffuseLighting in="height" surfaceScale="5" diffuseConstant="1.18" lighting-color="#fff" result="lamb"><feDistantLight azimuth="230" elevation="55"/></feDiffuseLighting>
+      <feComposite in="form" in2="lamb" operator="arithmetic" k1="1.06" k2="0" k3="0" k4="0" result="lit"/>
+      <feSpecularLighting in="height" surfaceScale="5" specularConstant=".5" specularExponent="16" lighting-color="#fff4e2" result="gloss"><feDistantLight azimuth="230" elevation="45"/></feSpecularLighting>
+      <feComposite in="gloss" in2="form" operator="in" result="gloss2"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="1" seed="2" result="grit"/>
+      <feColorMatrix in="grit" type="matrix" values="0 0 0 0 .25  0 0 0 0 .16  0 0 0 0 .1  0 0 0 .12 -.02" result="grit2"/>
+      <feComposite in="grit2" in2="form" operator="in" result="grit3"/>
+      <feComposite in="lit" in2="form" operator="in" result="body"/>
+      <feMerge><feMergeNode in="body"/><feMergeNode in="grit3"/><feMergeNode in="gloss2"/></feMerge>
+    </filter>
+    <filter id="kneadHand" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="11" result="wob"/>
+      <feDisplacementMap in="SourceGraphic" in2="wob" scale="5" xChannelSelector="R" yChannelSelector="B" result="form"/>
+      <feGaussianBlur in="form" stdDeviation="7" result="height"/>
+      <feDiffuseLighting in="height" surfaceScale="11" diffuseConstant="1.15" lighting-color="#fff" result="lamb"><feDistantLight azimuth="235" elevation="50"/></feDiffuseLighting>
+      <feComposite in="form" in2="lamb" operator="arithmetic" k1="1.1" k2="0" k3="0" k4="0" result="lit"/>
+      <feSpecularLighting in="height" surfaceScale="11" specularConstant=".45" specularExponent="14" lighting-color="#fff4e2" result="gloss"><feDistantLight azimuth="235" elevation="40"/></feSpecularLighting>
+      <feComposite in="gloss" in2="form" operator="in" result="gloss2"/>
+      <feComposite in="lit" in2="form" operator="in" result="body"/>
+      <feMerge><feMergeNode in="body"/><feMergeNode in="gloss2"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<div class="cloth"></div>
+<div class="oven" id="oven"></div>
+
+<header class="intro">
+  <h1>
+    <span class="hello">Hello, we are Sourwell,</span>
+    <button class="cycle" id="cycle" type="button" aria-label="Show another line"><span class="w" id="cycleWord">a lump of dough.</span><span class="hint">tap for another</span></button>
+  </h1>
+  <p class="lede">A small, handmade bakery. We mill, knead and bake everything before sunrise. Order through the chat and pick it up warm.</p>
+  <div class="acts">
+    <button class="lump" id="orderBtn" type="button">Order for pickup</button>
+    <button class="scrawl" id="storyBtn" type="button">Our story<svg viewBox="0 0 100 9" preserveAspectRatio="none"><path d="M2 5 C20 2 38 8 56 4 S88 3 98 6"/></svg></button>
+  </div>
+  <div class="small-links">
+    <button type="button" data-say="When are you open?">Hours</button>
+    <button type="button" data-say="Where are you?">Find us</button>
+    <button type="button" id="againBtn">Knead it again</button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="ring" id="ring" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <defs><path id="circ" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/></defs>
+      <text><textPath href="#circ" textLength="1100" lengthAdjust="spacing">Sourwell · stone-milled flour · 36-hour sourdough · oven on at 4:10 a.m. · a fictional bakery ·</textPath></text>
+    </svg>
+  </div>
+  <div class="marks" id="marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <canvas id="dough" role="img" aria-label="A lump of dough that kneads itself into a scored, baked loaf. Drag it to pull and stretch the dough."></canvas>
+</main>
+
+<aside class="rail" aria-label="Today's bakes">
+  <div class="rail-head">Today’s bakes <span>· click to open</span><span id="railCount">1 / 7</span></div>
+  <div class="rail-bar"><i id="railBar"></i></div>
+  <div class="cards" id="cards"></div>
+</aside>
+
+<section class="chat" id="chat" aria-label="Order chat">
+  <div class="chat-head"><span class="dot"></span><span>Talking to the baker</span><button type="button" id="closeChat">Close chat</button></div>
+  <div class="log" id="log" aria-live="polite"></div>
+</section>
+
+<div class="quick" id="quick" role="group" aria-label="Quick questions">
+  <button type="button" data-say="What’s fresh today?">What’s fresh today?</button>
+  <button type="button" data-say="Two croissants please">Two croissants, please</button>
+  <button type="button" data-say="Show me how it’s made">How is it made?</button>
+  <button type="button" data-say="Anything without gluten?">Anything gluten-free?</button>
+</div>
+
+<form class="ask" id="ask" autocomplete="off">
+  <button type="button" class="basket" id="basket" aria-label="Show basket">Basket <i id="basketN">0</i></button>
+  <label class="field">
+    <span class="sr">Ask the baker or place an order</span>
+    <input id="q" type="text" placeholder="Ask the baker, or order…" maxlength="160" enterkeyhint="send">
+    <button type="button" class="more" id="more" aria-label="Show questions you can ask" aria-expanded="true">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </label>
+  <button class="lump send" type="submit">Ask</button>
+</form>
+
+<p class="fine">Sourwell is a fictional bakery: the street, bakes, prices and orders are invented and nothing is sent anywhere. A design study by Jessi Sun after the stop-motion clay and chat ideas of joelkahn.dev, rebuilt from scratch.</p>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="veil" data-close></div>
+  <article class="paper" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <div class="top"><span class="tag" id="sheetTag"></span><button class="x" type="button" data-close aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <h2 id="sheetTitle"></h2>
+    <p class="lead" id="sheetLead"></p>
+    <div class="hero" id="sheetPic"></div>
+    <dl class="specs" id="sheetSpecs"></dl>
+    <h4>How it’s made</h4>
+    <ol class="steps" id="sheetSteps"></ol>
+    <p class="fine-s fic">A fictional bake from a fictional bakery. The renders are drawn live in WebGL, not photographed.</p>
+    <div class="buy"><span class="price" id="sheetPrice"></span><button class="lump" type="button" id="sheetAdd">Add to order</button><button class="scrawl" type="button" id="sheetAsk">Ask the baker<svg viewBox="0 0 100 9" preserveAspectRatio="none"><path d="M2 5 C20 2 38 8 56 4 S88 3 98 6"/></svg></button></div>
+  </article>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
