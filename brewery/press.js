@@ -1,7 +1,7 @@
 /* The label press: two linked rollers (labels on the left, the round dies on the right),
    plus the print view where one label is run through the rollers ink by ink. */
 import { BREW, BEERS, STYLES } from './data.js';
-import { posterLayers, flatten, plateArt, INK, INKNAME, paperTexture } from './art.js';
+import { posterLayers, flatten, plateArt, INK, INKNAME, paperTexture, matSrc, illoSrc, labelSrc, loadImg } from './art.js';
 import { $, clamp, lerp, smooth, RM } from './util.js';
 
 const ITEMS = [{ i: 0, lineup: true, name: 'The full range', slug: 'tap-list' },
@@ -23,14 +23,17 @@ let pointer = { x: -1, y: -1 };
 /* ---------- build ---------- */
 export async function build() {
   await Promise.all(["900 100px Fraunces", "italic 400 40px Fraunces", "600 40px Fraunces", "700 20px 'Courier Prime'", "400 20px 'Courier Prime'"].map(f => document.fonts.load(f)));
+  const [mats, labels] = await Promise.all([
+    Promise.all(ITEMS.map(it => loadImg(matSrc(it)))),
+    Promise.all(ITEMS.map(it => it.lineup ? null : loadImg(labelSrc(it))))]);
   for (const it of ITEMS) {
-    const L = posterLayers(it, 1280, 720); layersCache[it.i] = L;
-    const flat = flatten(L, 1280, 720);
+    const L = posterLayers(it, 1280, 720, labels[it.i]); layersCache[it.i] = L;
+    const flat = labels[it.i] || flatten(L, 1280, 720);   // a beer's card is its finished label
     const c = document.createElement('div'); c.className = 'card';
     const small = document.createElement('canvas'); small.width = 800; small.height = 450;
     small.getContext('2d').drawImage(flat, 0, 0, 800, 450);
     c.append(small); c.dataset.i = it.i; wL.append(c); cards.push(c);
-    const p = document.createElement('div'); p.className = 'plate'; p.append(plateArt(it, 300)); p.dataset.i = it.i; wR.append(p); plates.push(p);
+    const p = document.createElement('div'); p.className = 'plate'; p.append(plateArt(it, 360, mats[it.i])); p.dataset.i = it.i; wR.append(p); plates.push(p);
     await new Promise(requestAnimationFrame);
   }
   resize(); addEventListener('resize', resize);
@@ -46,7 +49,8 @@ function resize() {
     const pA = Math.min(W * .135, H * .25);
     lay = { mob, R, cardA, cw: cardA / 1.6, pA, pw: pA / 1.6, xL: cx - R, yL: H / 2, xR: W * .7 + R, yR: H / 2, base: 0 };
   } else {
-    const cardA = Math.min(W * .86, H * .36 * 16 / 9);
+    // keep the label clear of the centre text: its bottom edge stays ~90px above the middle
+    const cardA = Math.min(W * .86, H * .36 * 16 / 9, Math.max(260, (H / 2 - 186) * 16 / 9));
     const R = Math.max(W * .9, cardA * 1.05);
     const cy = Math.max(cardA * 9 / 32 + 96, H * .22);
     const pA = Math.min(W * .36, H * .19);
@@ -266,17 +270,17 @@ let printAnims = [];
 export function renderPrint(i) {
   const it = ITEMS[i], L = layersCache[i], nx = ITEMS[(i + 1) % N];
   const rows = it.lineup
-    ? [['Beers', `${BEERS.length} on the board`], ['Inks', Object.keys(STYLES).map(k => INKNAME[k]).join(', ')], ['Tap room', `${BREW.place}, ${BREW.taproom.toLowerCase()}`], ['Tours', 'Saturdays at 11:00']]
+    ? [['Beers', `${BEERS.length} on the board`], ['Inks', Object.keys(STYLES).map(k => INKNAME[k]).join(', ')], ['Tap room', `${BREW.place}, ${BREW.taproom}`], ['Tours', 'Saturdays at 11:00']]
     : [['Style', it.style], ['Strength', `${it.abv.toFixed(1)}% ABV`], ['Bitterness', `${it.ibu} IBU`], ['Hops', it.hops], ['Malt', it.malt], ['Ink', `${INKNAME[it.ink]}: ${STYLES[it.ink].label.toLowerCase()}`]];
   view.innerHTML = `
   <div class="print">
     <div class="press" id="pPress">
       <div class="rollers" aria-hidden="true"><div class="roller top"></div><div class="roller bot"></div></div>
       <div class="feed"><div class="sheet" id="pSheet" role="img" aria-label="Label: ${it.lineup ? 'Low Weir tap list, the full range' : it.name + ', ' + it.style + ', ' + it.abv.toFixed(1) + '% ABV'}"></div></div>
-      <div class="coaster" id="pMat" aria-hidden="true"></div>
       <div class="inks" id="pInks">${L.map(l => `<span><i style="background:${INK[l.ink]}"></i>${INKNAME[l.ink]}</span>`).join('')}</div>
     </div>
     <div class="p-info">
+      ${it.lineup ? `<figure class="illo" aria-hidden="true"><img src="${illoSrc(it)}" alt="" draggable="false"></figure>` : ''}
       <span class="eyebrow mono">N°${pad(i + 1)} / ${pad(N)} · ${L.length} ink passes</span>
       <h1>${it.lineup ? 'The full range' : it.name}</h1>
       <p>${it.lineup ? 'Every beer we pour, on one sheet. Printed in malt red and press black on kraft board.' : it.blurb}</p>
@@ -291,7 +295,6 @@ export function renderPrint(i) {
     </div>
   </div>`;
   const sheet = $('#pSheet');
-  const mat = plateArt(it, 360); $('#pMat').append(mat);
   const board = paperTexture(1280, 720); board.className = 'board'; sheet.append(board);
   L.forEach(l => { const c = document.createElement('canvas'); c.width = 1280; c.height = 720; c.getContext('2d').drawImage(l.c, 0, 0); c.dataset.off = l.off.join(','); sheet.append(c); });
   $('#pAgain').addEventListener('click', () => runPrint());

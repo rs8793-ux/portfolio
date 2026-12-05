@@ -41,9 +41,10 @@ function setup() {
 function step() {
   t += STEP;
   const g = 34 * unit * STEP * STEP;
-  const breeze = (Math.sin(.7 * t) + Math.sin(.43 * t)) * .0012 * unit;
+  // a faint breeze: kept small, because its slow rhythm is close to the card's own swing and would keep feeding it
+  const breeze = (Math.sin(.7 * t) + Math.sin(.43 * t)) * .00025 * unit;
   const maxV = .14 * unit;
-  if (t > nudgeAt) { nudgeAt = t + 8 * (1 + (Math.random() - .5) * .8); if (!grab) body.forEach(p => { p.px -= .01 * unit * (Math.random() < .5 ? -1 : 1) * 6; }); }
+  if (t > nudgeAt) { nudgeAt = t + 8 * (1 + (Math.random() - .5) * .8); if (!grab) { const k = .0025 * unit * (Math.random() < .5 ? -1 : 1) * 6; body.forEach(p => { p.px -= k; }); } }  // a gentle sway, same way for the whole card
   for (const p of P) {
     if (p.pinned) continue;
     let vx = (p.x - p.px) * DAMP, vy = (p.y - p.py) * DAMP;
@@ -167,19 +168,6 @@ function flip() {
 }
 
 /* ---------- pass details ---------- */
-/* the art block: press black, with the brewhouse drawn in fine line and the tier cut out of it */
-function paintArt() {
-  const c = $('#bArt'), S = 400, h = S * .7; c.width = S; c.height = h;
-  const x = c.getContext('2d'); x.clearRect(0, 0, S, h);
-  x.strokeStyle = INK.foam; x.lineWidth = 1.6; x.globalAlpha = .9;
-  // a copper kettle and two fermenters, in outline
-  const k = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r, Math.PI, 0); x.lineTo(cx + r, cy + r * .9); x.lineTo(cx - r, cy + r * .9); x.closePath(); x.stroke();
-    x.beginPath(); x.moveTo(cx, cy - r); x.lineTo(cx, cy - r * 1.4); x.lineTo(cx + r * 1.5, cy - r * 1.4); x.stroke(); };
-  const f = (cx, top, w, hh) => { x.beginPath(); x.moveTo(cx - w / 2, top + w / 2); x.arc(cx, top + w / 2, w / 2, Math.PI, 0); x.lineTo(cx + w / 2, top + hh); x.lineTo(cx, top + hh + w * .45); x.lineTo(cx - w / 2, top + hh); x.closePath(); x.stroke();
-    x.beginPath(); x.moveTo(cx - w * .3, top + hh + w * .28); x.lineTo(cx - w * .4, h); x.moveTo(cx + w * .3, top + hh + w * .28); x.lineTo(cx + w * .4, h); x.stroke(); };
-  k(S * .27, h * .66, S * .12); f(S * .62, h * .12, S * .15, h * .5); f(S * .84, h * .2, S * .13, h * .42);
-  x.globalAlpha = .35; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(0, h * .93 + i * 2.4); x.lineTo(S, h * .93 + i * 2.4); x.stroke(); }
-}
 export function init() {
   const nameIn = $('#nameIn');
   onPass(p => {
@@ -191,7 +179,6 @@ export function init() {
   });
   const p = getPass(); nameIn.value = p.name;
   document.querySelector(`input[name=tier][value="${p.tier}"]`).checked = true;
-  paintArt();
   nameIn.addEventListener('input', () => setPass({ name: nameIn.value.trim() }));
   document.querySelectorAll('input[name=tier]').forEach(r => r.addEventListener('change', () => setPass({ tier: r.value })));
   $('#passForm').addEventListener('submit', e => e.preventDefault());

@@ -134,9 +134,10 @@ function motif(x, kind, cx, cy, R, color) {
 }
 
 /* ---------- labels ---------- */
-export function posterLayers(item, W = 1280, H = 720) {
+export function posterLayers(item, W = 1280, H = 720, img = null) {
   seed = 7 + (item.i || 0) * 131;
   if (item.lineup) return rangeLayers(W, H);
+  if (img) return labelLayers(item, img, W, H);
   const b = item, ink = b.ink, dark = DARK.has(ink);
   const LC = cv(W, H), LK = cv(W, H), xc = LC.getContext('2d'), xk = LK.getContext('2d');
   xk.fillStyle = xk.strokeStyle = INK.black;
@@ -182,6 +183,31 @@ export function posterLayers(item, W = 1280, H = 720) {
   // the colour plate never lands exactly on the black: a slight misregistration, different on every label
   const off = [(rnd() - .5) * 9, (rnd() - .5) * 6];
   return [{ ink, c: LC, off }, { ink: 'black', c: LK, off: [0, 0] }];
+}
+
+/* a painted label (Jessi Sun's hand-lettered watercolour labels), split into two plates: the colour wash
+   (every colour divided by the paper, lifted to white under the line) and the near-black ink line.
+   Multiplied back onto paper, one over the other, they make the label again. */
+function labelLayers(item, img, W, H) {
+  const src = cv(W, H), sx = src.getContext('2d', { willReadFrequently: true });
+  sx.drawImage(img, 0, 0, W, H);
+  const p = sx.getImageData(0, 0, W, H).data;
+  const s0 = sx.getImageData(W - 40, H - 40, 24, 24).data; let pr = 0, pg = 0, pb = 0;
+  for (let i = 0; i < s0.length; i += 4) { pr += s0[i]; pg += s0[i + 1]; pb += s0[i + 2]; }
+  const n = s0.length / 4; pr /= n; pg /= n; pb /= n;
+  const C = new ImageData(W, H), K = new ImageData(W, H), c = C.data, k = K.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], g = p[i + 1], b = p[i + 2], mx = Math.max(r, g, b), sat = (mx - Math.min(r, g, b)) / 255;
+    const ink = Math.min(1, Math.max(0, (150 - mx) / 95)) * Math.min(1, Math.max(0, 1 - (sat - .16) * 3.5));
+    const cr = Math.min(1, r / pr), cg = Math.min(1, g / pg), cb = Math.min(1, b / pb), lift = ink * .9;
+    c[i] = (cr + (1 - cr) * lift) * 255; c[i + 1] = (cg + (1 - cg) * lift) * 255; c[i + 2] = (cb + (1 - cb) * lift) * 255; c[i + 3] = 255;
+    k[i] = 28; k[i + 1] = 24; k[i + 2] = 20; k[i + 3] = ink * 255;
+  }
+  const LC = cv(W, H), LK = cv(W, H);
+  LC.getContext('2d').putImageData(C, 0, 0); LK.getContext('2d').putImageData(K, 0, 0);
+  finish(LK, .18);
+  const off = [(rnd() - .5) * 8, (rnd() - .5) * 5];
+  return [{ ink: item.ink, c: LC, off }, { ink: 'black', c: LK, off: [0, 0] }];
 }
 
 /* sheet one: the whole range on a single tap list */
@@ -239,64 +265,17 @@ export function flatten(layers, W, H, offsets) {
 }
 export function paperTexture(W, H) { const c = cv(W, H); seed = 3; kraft(c.getContext('2d'), W, H); return c; }
 
-/* ---------- beer mats: the right wheel shows each beer poured into its own glass ---------- */
-// half-width of each glass at t (0 = rim, 1 = foot), as a fraction of the mat; bowl = where the beer can go
-const GLASS = {
-  pint: { w: t => .165 - .045 * t, bowl: 1 },
-  nonic: { w: t => (t > .08 && t < .2 ? .185 : .17 - .05 * t), bowl: 1 },
-  tulip: { w: t => t < .62 ? .15 + Math.sin(t / .62 * Math.PI * .8) * .05 - t * .06 : t < .7 ? .12 - (t - .62) * 1.2 : t < .95 ? .016 : .13, bowl: .68 },
-  flute: { w: t => t < .86 ? .105 - .055 * t : t < .95 ? .016 : .1, bowl: .84 },
-  weizen: { w: t => .068 + .07 * Math.pow(1 - t, 1.5) - (t < .12 ? (.12 - t) * .12 : 0), bowl: 1 }
-};
-function glassFor(b) {
-  if (b.ink === 'roast') return 'pint';
-  if (b.ink === 'malt') return 'nonic';
-  if (b.ink === 'straw') return /wheat/i.test(b.style) ? 'weizen' : 'flute';
-  return 'tulip';
-}
-const BEER = { amber: '#cf8424', malt: '#963a20', hop: '#d3a238', straw: '#e6bc4c', roast: '#2a1a10' };
-function outline(x, g, cx, top, bot, S, t0, t1, k = 1) {
-  const y = t => top + (bot - top) * t, n = 48;
-  x.beginPath();
-  for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; x.lineTo(cx - g.w(t) * S * k, y(t)); }
-  for (let i = n; i >= 0; i--) { const t = t0 + (t1 - t0) * i / n; x.lineTo(cx + g.w(t) * S * k, y(t)); }
-  x.closePath();
-}
-/* one glass, drawn into three plates: the beer (style colour), the head (foam), the line work (black) */
-function pour(L, F, K, kind, beer, cx, top, bot, S, k = 1) {
-  const g = GLASS[kind], h = bot - top, head = kind === 'pint' || kind === 'nonic' ? .13 : .16;
-  const y = t => top + h * t;
-  // the beer, and a few bubbles rising through it
-  L.fillStyle = BEER[beer]; outline(L, g, cx, top, bot, S, head, g.bowl, k); L.fill();
-  L.save(); L.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 14; i++) { const t = head + .08 + rnd() * (g.bowl - head - .14), r = (1 + rnd() * 2.2) * k; L.beginPath(); L.arc(cx + (rnd() - .5) * g.w(t) * S * k * 1.2, y(t), r, 0, Math.PI * 2); L.fillStyle = 'rgba(0,0,0,.55)'; L.fill(); }
-  // a highlight down the left of the glass
-  L.lineWidth = 5 * k; L.strokeStyle = 'rgba(0,0,0,.45)'; L.lineCap = 'round';
-  L.beginPath(); L.moveTo(cx - g.w(.3) * S * k * .62, y(head + .08)); L.lineTo(cx - g.w(.55) * S * k * .62, y(Math.min(g.bowl - .08, .62))); L.stroke(); L.restore();
-  // the head: a band of foam with a soft, bubbly crown
-  F.fillStyle = beer === 'roast' ? '#e9d3a8' : INK.foam;
-  outline(F, g, cx, top, bot, S, 0, head + .01, k); F.fill();
-  const rw = g.w(0) * S * k;
-  for (let i = 0; i < 6; i++) { const u = -1 + (i + .5) / 3; F.beginPath(); F.arc(cx + u * rw * .86, top + 2 * k, rw * (.26 + rnd() * .1), Math.PI, 0); F.fill(); }
-  // the glass itself
-  K.lineWidth = 2.6 * k; K.lineJoin = 'round';
-  outline(K, g, cx, top, bot, S, 0, 1, k); K.stroke();
-  K.lineWidth = 1.4 * k; K.beginPath(); K.ellipse(cx, top, rw, rw * .1, 0, 0, Math.PI * 2); K.stroke();
-  if (g.bowl < 1) { K.lineWidth = 2.6 * k; K.beginPath(); K.ellipse(cx, bot, g.w(1) * S * k, g.w(1) * S * k * .12, 0, 0, Math.PI * 2); K.stroke(); }
-}
-function hopSprig(x, cx, cy, r) {
-  x.fillStyle = INK.hop;
-  for (let row = 0; row < 5; row++) {
-    const n = row % 2 ? 2 : 3, yy = cy - r * .8 + row * r * .38, w = r * (row === 0 || row === 4 ? .5 : .72);
-    for (let i = 0; i < n; i++) { const bx = cx + (i - (n - 1) / 2) * w * .62; x.beginPath(); x.ellipse(bx, yy, w * .34, r * .26, 0, 0, Math.PI * 2); x.fill(); }
-  }
-  x.strokeStyle = INK.hop; x.lineWidth = r * .08; x.beginPath(); x.moveTo(cx, cy - r); x.quadraticCurveTo(cx + r * .3, cy - r * 1.5, cx + r * .8, cy - r * 1.4); x.stroke();
-}
-export function plateArt(item, S = 360) {
+/* ---------- beer mats: the right wheel shows the glass from each of Jessi Sun's labels ---------- */
+export const labelSrc = it => `img/label-${it.slug}.webp`;
+export const matSrc = it => it.lineup ? 'img/scene-paddle.webp' : `img/mat-${it.slug}.webp`;
+export const illoSrc = () => 'img/scene-hydrometer.webp';
+export const loadImg = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+
+export function plateArt(item, S = 360, img = null) {
   seed = 99 + (item.i || 0) * 17;
   const c = cv(S, S), x = c.getContext('2d');
   kraft(x, S, S);
-  const Lc = cv(S, S), Fc = cv(S, S), Kc = cv(S, S), L = Lc.getContext('2d'), F = Fc.getContext('2d'), K = Kc.getContext('2d');
+  const Kc = cv(S, S), K = Kc.getContext('2d');
   K.strokeStyle = K.fillStyle = INK.black;
   // the mat: a printed double ring and the brewery's name along the rim
   K.lineWidth = S * .012; K.beginPath(); K.arc(S / 2, S / 2, S * .465, 0, Math.PI * 2); K.stroke();
@@ -305,20 +284,19 @@ export function plateArt(item, S = 360) {
   K.font = `700 ${S * .036}px ${MONO}`; K.textAlign = 'center'; K.textBaseline = 'middle';
   const step = Math.PI * 2 / rim.length;
   [...rim].forEach((ch, i) => { const a = -Math.PI / 2 + i * step; K.save(); K.translate(S / 2 + Math.cos(a) * S * .4, S / 2 + Math.sin(a) * S * .4); K.rotate(a + Math.PI / 2); K.fillText(ch, 0, 0); K.restore(); });
-  if (item.lineup) {
-    // a tasting paddle with three thirds on it
-    L.fillStyle = '#8a5a2e'; L.fillRect(S * .2, S * .64, S * .6, S * .07);
-    K.lineWidth = 2; K.strokeRect(S * .2, S * .64, S * .6, S * .07);
-    [['tulip', 'amber'], ['nonic', 'malt'], ['pint', 'roast']].forEach(([g, b], i) => pour(L, F, K, g, b, S * (.32 + i * .18), S * .4, S * .64, S, .62));
-  } else {
-    const kind = glassFor(item);
-    pour(L, F, K, kind, item.ink, S / 2 - (item.ink === 'hop' ? S * .05 : 0), S * .24, S * .79, S);
-    if (item.ink === 'hop') hopSprig(L, S * .72, S * .66, S * .07);
+  finish(Kc, .25);
+  x.globalCompositeOperation = 'multiply';
+  if (img) {
+    // the drawing sits inside the ring, its white paper multiplied away into the kraft
+    if (item.lineup) {
+      const box = S * .64, k = box / Math.max(img.width, img.height), w = img.width * k, h = img.height * k;
+      x.drawImage(img, (S - w) / 2, (S - h) / 2 + S * .01, w, h);
+    } else {   // the glass fills the mat, clipped inside the inner ring
+      x.save(); x.beginPath(); x.arc(S / 2, S / 2, S * .37, 0, Math.PI * 2); x.clip();
+      x.drawImage(img, S * .13, S * .13, S * .74, S * .74); x.restore();
+    }
   }
-  finish(Lc, .3); finish(Kc, .25); inkTexture(Fc, .15);
-  x.globalCompositeOperation = 'multiply'; x.drawImage(Lc, 0, 0);
-  x.globalCompositeOperation = 'source-over'; x.drawImage(Fc, 0, 0);
-  x.globalCompositeOperation = 'multiply'; x.drawImage(Kc, S * .004, -S * .003);
+  x.drawImage(Kc, 0, 0);
   x.globalCompositeOperation = 'source-over';
   return c;
 }
