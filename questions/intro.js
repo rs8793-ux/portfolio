@@ -1,6 +1,6 @@
 /* The opening. One clock runs it, in milliseconds from the first frame:
-   the portrait pops up, the name jumps out of the project shapes and the six
-   buttons follow; all of it flies to the top edge; the sentence arrives the
+   the portrait pops up, the name jumps out of the project shapes and the
+   project buttons follow; all of it flies to the top edge; the sentence arrives the
    same way while things from the projects burst out and circle it; they drop,
    the second line rolls over, and the block takes their place (app.js). */
 import { PROJECTS, SHAPES } from './data.js';
@@ -15,9 +15,9 @@ const hue = (k) => PROJECTS[((k % N) + N) % N].color;
 const glyph = (k, extra = '') => `<svg class="shape" viewBox="0 0 24 24" ${extra} style="color:${hue(k)}">${SHAPES[PROJECTS[k % N].shape]}</svg>`;
 
 // What the second line says for each project, and the thing that stands for it.
-const TOPICS = [['arm', 'machines'], ['flower', 'childhood'], ['globe', 'being online'], ['dog', 'my dog'], ['glove', 'heartbeats'], ['doll4', 'collecting']];
+const TOPICS = [['arm', 'machines'], ['flower', 'childhood'], ['calculator', 'pocket money'], ['globe', 'being online'], ['dog', 'my dog'], ['glove', 'heartbeats'], ['doll4', 'collecting']];
 // Clockwise from the top. Size is the longest side beside a 72px sentence.
-const THINGS = [['flower', 104], ['camera', 122], ['globe', 142], ['glove', 142], ['doll2', 150], ['house', 134], ['dog', 108], ['arm', 158], ['collar', 116], ['doll4', 146]];
+const THINGS = [['flower', 104], ['camera', 122], ['books', 112], ['globe', 142], ['glove', 142], ['doll2', 150], ['house', 134], ['dog', 108], ['arm', 158], ['collar', 116], ['doll4', 146]];
 
 /* ---- markup */
 const letters = (t) => [...t].map(letter).join('');

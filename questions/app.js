@@ -583,7 +583,7 @@ async function closeCase() {
   if (busy) return;
   busy = true;
   const i = current(), hero = $('.hero').getBoundingClientRect(), near = hero.bottom > 80;
-  document.title = 'Jessi Sun, six questions';
+  document.title = 'Jessi Sun, seven questions';
   show('stage');
   measure();
   name();
@@ -651,12 +651,12 @@ $('.back', about).addEventListener('click', leaveAbout);
 function route() {
   const [a, id] = location.hash.slice(1).split('/'), i = PROJECTS.findIndex((p) => p.id === id);
   if (a === 'about') { if (view !== 'about') openAbout(); return; }
-  if (view === 'about') document.title = 'Jessi Sun, six questions';
+  if (view === 'about') document.title = 'Jessi Sun, seven questions';
   if (view === 'about' && under && under === (a === 'work' ? i < 0 && 'stage' : 'gate')) return closeAbout();
   if (a === 'work' && i >= 0) { if (view !== 'case' || current() !== i) openCase(i, false); }
   else if (a === 'work') { if (view === 'case') closeCase(); else if (view !== 'stage') { if (opened) dock(); else enterStage(0); } }
   else {
-    document.title = 'Jessi Sun, six questions';
+    document.title = 'Jessi Sun, seven questions';
     if (!opened) { show('gate'); enterGate(); } else if (view === 'stage') undock(); else { show('gate'); measure(); }
   }
 }

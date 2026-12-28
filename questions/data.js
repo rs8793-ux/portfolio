@@ -3,6 +3,7 @@
 import { board as petair } from './petair.js';
 import { board as echo } from './echo.js';
 import { pages } from './choir.js';
+import { board as tmall } from './tmall.js';
 const im = (src, w, h, cap, extra) => ({ src: 'media/' + src, w, h, cap, ...extra });
 
 export const PROJECTS = [
@@ -106,6 +107,30 @@ export const PROJECTS = [
       ],
     },
     rows: [[im('bloom-cover.jpg', 2000, 1113, 'The home page.')]],
+  },
+  {
+    id: 'tmall-campus',
+    name: 'Tmall Campus',
+    shape: 'tag',
+    color: '#d9788a',
+    mist: ['#f3bcc6', '#cfd6f6', '#f7e2dc'],
+    question: 'Can a month’s allowance go further?',
+    line: 'An AI allowance assistant and a campus marketplace.',
+    cover: { src: 'media/tmall-film.jpg', first: 'media/tmall-film-first.jpg', film: 'media/tmall-film.mp4', alt: 'A film of the Tmall Campus design: a monthly budget, four ways to get one textbook, then the campus marketplace, with the words Make a student budget go further' },
+    text: [
+      'A design proposal for students, from my internship at Tmall Campus.',
+      'The assistant plans a monthly allowance and shows what is left to spend today. The marketplace lets students buy and sell used items on campus, then arrange the pickup in chat.',
+    ],
+    facts: [
+      ['Kind', 'App design, internship project'],
+      ['When', 'July to August 2026'],
+      ['My role', 'Product audit, competitive review, user flows and UX/UI design'],
+      ['Status', 'Design proposal. The people, prices and listings on the screens are examples.'],
+    ],
+    links: [],
+    // The slides, rebuilt in tmall.js.
+    board: tmall,
+    rows: [],
   },
   {
     id: 'social-ostrich',
@@ -297,6 +322,7 @@ void loop() {
 
 // One drawn shape per project. They turn into the letters of the greeting and mark each project afterwards.
 export const SHAPES = {
+  tag: '<path fill-rule="evenodd" d="M3.500 1.500h8.200a3 3 0 0 1 2.100.9l8 8a3 3 0 0 1 0 4.200l-7.200 7.200a3 3 0 0 1-4.200 0l-8-8a3 3 0 0 1-.9-2.100V3.500a2 2 0 0 1 2-2zm3.700 3.400a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600z"/>',
   ring: '<path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 6.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z"/>',
   flower: '<path d="M12 6.200a4.600 4.600 0 1 1 5.500 5.300 4.600 4.600 0 1 1-3.200 7.700 4.600 4.600 0 0 1-2.300 3.300 4.600 4.600 0 0 1-2.300-3.300 4.600 4.600 0 1 1-3.200-7.700A4.600 4.600 0 1 1 12 6.200z"/>',
   helmet: '<path fill-rule="evenodd" d="M12 1a10 10 0 0 1 6.300 17.800V23H5.700v-4.200A10 10 0 0 1 12 1zm-.5 6.500a4 4 0 1 0 0 8h7.700a8 8 0 0 0 0-8z"/>',
