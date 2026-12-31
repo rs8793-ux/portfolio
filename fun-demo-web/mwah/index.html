@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mwah</title>
+<meta name="description" content="用口红写一句，再送个飞吻。打开摄像头就能玩。">
+<meta property="og:title" content="用口红写一句，再送个飞吻">
+<meta property="og:description" content="打开摄像头就能玩，电脑上最好玩。">
+<meta property="og:image" content="https://rs8793-ux.github.io/portfolio/fun-demo-web/mwah/cover.jpg">
+<style>
+:root { --glass: #eadfe1; --ink: #4a0f20; --lip: #bf1230; --out: cubic-bezier(.23, 1, .32, 1); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--glass); color: var(--ink); font: 500 17px/1.6 "PingFang SC", -apple-system, "Noto Sans SC", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+/* 开场时玻璃上的窗光 */
+body::before { content: ""; position: fixed; inset: -20%; background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, .62) 38.400% 47%, transparent 47.500% 49%, rgba(255, 255, 255, .5) 49.400% 57%, transparent 57.600%); filter: blur(9px); }
+video, #glow, #view { position: fixed; inset: 0; width: 100%; height: 100%; }
+video, #glow { object-fit: cover; transform: scaleX(-1); }
+video:not(.on), #glow:not(.on) { visibility: hidden; }
+#cam { filter: brightness(1.07) contrast(.93) saturate(1.02); }
+/* 柔光：同一画面糊一层叠上去，皮肤和灯会微微发亮 */
+#glow { mix-blend-mode: soft-light; opacity: .62; transform: scaleX(-1) scale(1.04); }
+#view { touch-action: none; user-select: none; -webkit-user-select: none; }
+#view.try { cursor: crosshair; }
+.live.still, .live.still * { cursor: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+#start { position: fixed; inset: auto 0 0; display: grid; justify-items: start; padding: 0 clamp(24px, 9vw, 150px) clamp(28px, 9vh, 96px); transition: opacity 240ms ease, visibility 240ms; }
+.live #start { opacity: 0; visibility: hidden; }
+h1 { font-size: clamp(26px, 3.200vw, 44px); line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
+#lead { max-width: 25em; margin: 10px 0 26px; }
+#go { padding: 14px 32px; border-radius: 99px; background: var(--lip); color: #fff; font-weight: 600; transition: transform 160ms var(--out); }
+#go:active { transform: scale(.97); }
+#fake { padding: 12px 0; margin-top: 4px; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+#say { position: fixed; inset: 5.500vh 0 auto; text-align: center; font-size: clamp(18px, 2vw, 26px); font-weight: 600; color: #fff; text-shadow: 0 1px 14px rgba(50, 10, 25, .55), 0 0 2px rgba(50, 10, 25, .4); pointer-events: none; }
+
+#tray { position: fixed; left: 50%; bottom: 0; translate: -50% 0; display: flex; gap: clamp(6px, 1vw, 16px); visibility: hidden; transform: translateY(100%); transition: transform 520ms var(--out) 200ms, visibility 0s 200ms; }
+.live #tray { visibility: visible; transform: translateY(14px); }
+#tray button { width: clamp(46px, 4.600vw, 62px); display: grid; justify-items: center; transform: translateY(16%); transition: transform 260ms var(--out); outline-offset: -4px; }
+#tray svg { display: block; width: 78%; overflow: visible; filter: drop-shadow(0 6px 10px rgba(50, 10, 25, .28)); }
+.bullet { transform: translateY(40px); transition: transform 300ms var(--out); }
+#tray .hot { transform: translateY(6%); }
+#tray [aria-pressed=true] { transform: translateY(-6%); }
+#tray [aria-pressed=true] .bullet { transform: none; }
+#tray .hot:not([aria-pressed=true]) .bullet { transform: translateY(22px); }
+@media (hover: hover) { #tray button:hover:not([aria-pressed=true]) { transform: translateY(8%); } }
+
+#clean { position: fixed; right: 26px; bottom: 24px; padding: 10px 4px; color: #fff; font-weight: 600; text-shadow: 0 1px 12px rgba(50, 10, 25, .6); visibility: hidden; transition: opacity 240ms ease; }
+.live #clean { visibility: visible; }
+#clean.quiet:not(:focus-visible) { opacity: 0; }
+@media (max-width: 560px) { #clean { inset: 14px 16px auto auto; } #tray button { width: 48px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="metal"><stop offset="0" stop-color="#b98a5c"/><stop offset=".2" stop-color="#fbe6c8"/><stop offset=".45" stop-color="#d2a577"/><stop offset=".8" stop-color="#a87848"/><stop offset="1" stop-color="#dcb489"/></linearGradient>
+  <linearGradient id="case"><stop offset="0" stop-color="#2b0a14"/><stop offset=".17" stop-color="#8d4a5c"/><stop offset=".32" stop-color="#43101f"/><stop offset=".85" stop-color="#2b0a14"/><stop offset="1" stop-color="#5a2130"/></linearGradient>
+</defs></svg>
+<video id="cam" playsinline muted></video>
+<canvas id="glow" width="128" height="72" aria-hidden="true"></canvas>
+<canvas id="view" aria-hidden="true"></canvas>
+<section id="start">
+  <h1>用口红写一句，再送个飞吻</h1>
+  <p id="lead">伸出食指写，握拳就停。亲一下手，送出飞吻。张开手掌一挥，全部擦掉。画面只在你的设备上处理，不会上传。</p>
+  <button id="go" type="button">打开镜子</button>
+  <button id="fake" type="button">先不开摄像头，用鼠标试</button>
+</section>
+<p id="say" role="status"></p>
+<div id="tray" role="group" aria-label="选口红颜色"></div>
+<button id="clean" type="button" title="也可以按空格">擦干净</button>
+<script type="module" src="kiss.js?v=9"></script>
+</body>
+</html>
