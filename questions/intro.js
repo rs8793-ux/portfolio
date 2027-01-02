@@ -164,6 +164,8 @@ export function play(done) {
   bits(sky.parentElement.querySelector('.dust'), 14, FALL + 60, Math.min(w, h) * .1, Math.min(w * .3, h * .42), 11, 1000);
   keepRolling(3995);
   act($('.said'), [{ opacity: 0, transform: 'translateY(-26px) scale(.97)' }, { opacity: 1, transform: 'none' }], { delay: 5600, duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  // last of all, the thought beside the portrait
+  act($('.think', face), [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { delay: 6150, duration: 360, easing: 'cubic-bezier(.2,.8,.3,1.2)' });
   raf = requestAnimationFrame(tick);
 }
 // Someone in a hurry skips to the fall.
